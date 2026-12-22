@@ -35,7 +35,7 @@
 - [About](https://tryproperpdf.app/about): who makes ProperPDF and how it makes money.
 - [Press kit](https://tryproperpdf.app/press): descriptions, facts, icon and screenshots.
 - [Merge PDFs on iPhone and Android without uploading](https://tryproperpdf.app/merge-pdf): Combine PDF files into one on iPhone, iPad or Android. ProperPDF merges them on your phone, offline, with no account. Free to use.
-- [Split a PDF on iPhone and Android without uploading](https://tryproperpdf.app/split-pdf): Extract pages from a PDF on iPhone, iPad or Android. Split by page range or every few pages, offline, with no account. Free to use.
+- [Split a PDF on Android and iPhone, offline](https://tryproperpdf.app/split-pdf): How to split a PDF on Android or iPhone without uploading it: save a page range, pick single pages, or make a new file every few pages. Free to use.
 - [Compress a PDF on iPhone and Android without uploading](https://tryproperpdf.app/compress-pdf): Reduce PDF file size on iPhone, iPad or Android. ProperPDF compresses on the device, offline, so the document is never uploaded.
 - [Convert PDF pages to images offline](https://tryproperpdf.app/pdf-to-image): Export PDF pages as PNG or JPEG images on iPhone, iPad or Android, offline and without uploading the document.
 - [Offline PDF editor for iPhone and iPad](https://tryproperpdf.app/offline-pdf-editor-iphone): ProperPDF scans, merges, splits, compresses, signs, fills and locks PDFs offline on iPhone and iPad, with no uploads and no account.
@@ -54,3 +54,5 @@
 - [ProperPDF vs Adobe Acrobat Reader on mobile](https://tryproperpdf.app/properpdf-vs-adobe-acrobat): ProperPDF vs Adobe Acrobat Reader for iPhone and Android: which tools are free, offline use, accounts, ads and what each one can't do.
 - [ProperPDF vs PDF Expert on iPhone and iPad](https://tryproperpdf.app/properpdf-vs-pdf-expert): ProperPDF vs PDF Expert by Readdle: free tools, Premium prices, offline use, Android support and what each app can't do.
 - [How to merge PDFs on iPhone without an app](https://tryproperpdf.app/merge-pdf-iphone-without-app): Combine PDFs on iPhone with Apple's built-in Preview app (iOS 26 and later), step by step, and what to use on older iOS versions.
+- [Compress a PDF to 100 KB, 200 KB or 1 MB on your phone](https://tryproperpdf.app/compress-pdf-to-size): How to get a PDF under 100 KB, 200 KB, 500 KB or 1 MB on Android or iPhone, with measured results showing which settings stay readable.
+- [Is iLovePDF safe for sensitive documents?](https://tryproperpdf.app/is-ilovepdf-safe): What iLovePDF and Smallpdf say they do with your files, what you can't check yourself, and which documents are better kept off any server.

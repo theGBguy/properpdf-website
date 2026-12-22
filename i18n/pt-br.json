@@ -14,6 +14,7 @@
   "cta_text": "Grátis na App Store e no Google Play. Sem precisar de conta.",
   "updated": "Atualizado em {date}",
   "date": "22 de outubro de 2026",
+  "date_revised": "22 de dezembro de 2026",
   "proof": "Processamento offline · Sem conta",
   "kicker_tool": "GUIA PROPERPDF",
   "faq_title": "Perguntas",
@@ -258,7 +259,7 @@
    "steps": [
     "Abra o ProperPDF e toque em Dividir PDF.",
     "Selecione o PDF que você quer dividir.",
-    "Escolha como dividir: por intervalo (por exemplo, páginas 3 a 7) ou por intervalo regular (um arquivo novo a cada N páginas). No Android, você também pode marcar páginas individuais.",
+    "Escolha como dividir: por intervalo de páginas (por exemplo, páginas 3 a 7), a cada N páginas (um arquivo novo por parte) ou por seleção de páginas individuais.",
     "Salve. O novo PDF aparece na sua biblioteca e o original continua disponível."
    ],
    "sections": [
@@ -302,7 +303,7 @@
    "steps": [
     "Abra o ProperPDF e toque em Comprimir PDF.",
     "Selecione o PDF.",
-    "Mova o controle de resolução de imagem. Menor significa arquivo menor e imagens mais suaves. O app mostra o tamanho atual e uma estimativa do novo.",
+    "No iPhone, escolha Padrão para manter o texto e os links, ou Máxima para o menor arquivo. No Android, e com Máxima no iPhone, mova o controle de resolução de imagem: menor significa arquivo menor e imagens menos nítidas. Compare o tamanho atual com o estimado.",
     "Salve. O ProperPDF grava uma cópia nova e menor e mantém o original.",
     "Abra a cópia e dê zoom em textos pequenos e assinaturas antes de enviar."
    ],
@@ -317,7 +318,7 @@
      "Como obter um arquivo menor",
      [
       "Digitalizações e PDFs com muitas fotos são os que mais diminuem; um texto de 20 páginas exportado do Word tem pouco a ceder. Se o arquivo ainda estiver grande, divida ou exclua as páginas que o destinatário não precisa, o que reduz o tamanho sem mexer na qualidade.",
-      "No iPhone, a compressão atualmente transforma cada página em imagem. O texto da cópia não pode mais ser selecionado nem pesquisado, e campos de formulário, links e anotações são removidos, então guarde o original se precisar deles. No Android, só as imagens dentro do PDF são reduzidas."
+      "No iPhone, Padrão reduz as imagens e mantém o texto, os links e os campos de formulário. Máxima transforma cada página em imagem, então o texto não pode mais ser selecionado nem pesquisado, e links e campos de formulário deixam de funcionar. No Android, só as imagens dentro do PDF são reduzidas."
      ]
     ]
    ],
@@ -336,7 +337,7 @@
     ],
     [
      "Ainda vou conseguir selecionar texto depois de comprimir?",
-     "No Android, sim. No iPhone, a compressão atualmente transforma páginas em imagens, então o texto não pode ser selecionado e campos de formulário e links são removidos. O ProperPDF mantém seu arquivo original."
+     "No Android, sim, e no iPhone com Padrão. Máxima no iPhone transforma as páginas em imagens, então o texto não pode ser selecionado. Nos dois casos, o ProperPDF mantém seu arquivo original."
     ]
    ],
    "mockup_alt": "Configurações de compressão de PDF no Android",

@@ -36,7 +36,10 @@
   const sources = ['google', 'bing', 'duckduckgo', 'yahoo', 'facebook', 'instagram', 'reddit', 'youtube', 'tiktok', 'linkedin', 'x', 'chatgpt', 'perplexity', 'email', 'other_campaign', 'other_referral', 'direct'];
   const params = new URLSearchParams(location.search);
   const tagged = params.has('utm_source') || params.has('utm_medium') || params.has('utm_campaign');
-  const utmSource = (params.get('utm_source') || '').toLowerCase();
+  // AI assistants tag links with their domain, e.g. utm_source=chatgpt.com.
+  const utmDomains = { 'chatgpt.com': 'chatgpt', 'perplexity.ai': 'perplexity' };
+  const utmTag = (params.get('utm_source') || '').toLowerCase();
+  const utmSource = Object.hasOwn(utmDomains, utmTag) ? utmDomains[utmTag] : utmTag;
   let source = 'direct';
   let external = false;
   try {

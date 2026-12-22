@@ -983,6 +983,19 @@ h3 {
     min-width: 560px
 }
 
+.table-wrap .fit-table {
+    min-width: 0
+}
+
+@media(max-width:600px) {
+    .fit-table th,
+    .fit-table td {
+        width: auto;
+        padding-right: 8px;
+        overflow-wrap: break-word
+    }
+}
+
 .compare-table tbody th {
     width: auto
 }

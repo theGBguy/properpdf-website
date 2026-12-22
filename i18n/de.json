@@ -14,6 +14,7 @@
   "cta_text": "Kostenlos im App Store und bei Google Play. Kein Konto nötig.",
   "updated": "Aktualisiert am {date}",
   "date": "22. Oktober 2026",
+  "date_revised": "22. Dezember 2026",
   "proof": "Offline verarbeitet · Kein Konto nötig",
   "kicker_tool": "PROPERPDF-ANLEITUNG",
   "faq_title": "Fragen",
@@ -258,7 +259,7 @@
    "steps": [
     "Öffne ProperPDF und tippe auf „PDF teilen“.",
     "Wähle das PDF aus, das du teilen willst.",
-    "Wähle die Teilungsart: einen Bereich (zum Beispiel Seite 3 bis 7) oder ein Intervall (alle N Seiten eine neue Datei). Unter Android kannst du auch einzelne Seiten ankreuzen.",
+    "Wähle die Teilungsart: einen Bereich (zum Beispiel Seite 3 bis 7), ein Intervall (alle N Seiten eine neue Datei) oder eine Auswahl einzelner Seiten.",
     "Speichere. Das neue PDF erscheint in deiner Bibliothek, das Original bleibt erhalten."
    ],
    "sections": [
@@ -302,7 +303,7 @@
    "steps": [
     "Öffne ProperPDF und tippe auf „PDF komprimieren“.",
     "Wähle das PDF aus.",
-    "Bewege den Regler für die Bildauflösung. Niedriger heißt kleinere Datei und weichere Bilder. Die App zeigt die aktuelle Größe und eine Schätzung der neuen.",
+    "Wähle auf dem iPhone Standard, um Text und Links zu behalten, oder Maximal für die kleinste Datei. Unter Android und bei Maximal auf dem iPhone bewegst du den Regler für die Bildauflösung: Niedriger heißt kleinere Datei und weichere Bilder. Vergleiche die aktuelle mit der geschätzten Größe.",
     "Speichere. ProperPDF schreibt eine neue, kleinere Kopie und behält das Original.",
     "Öffne die Kopie und zoome auf kleinen Text und Unterschriften, bevor du sie verschickst."
    ],
@@ -317,7 +318,7 @@
      "So wird die Datei kleiner",
      [
       "Scans und bildlastige PDFs schrumpfen am meisten; ein 20-seitiger Text-Export aus Word hat kaum Spielraum. Ist die Datei noch zu groß, teile Seiten ab oder lösche die, die der Empfänger nicht braucht. Das verringert die Größe, ohne die Qualität anzutasten.",
-      "Auf dem iPhone wandelt die Komprimierung derzeit jede Seite in ein Bild um. Text in der Kopie lässt sich dann nicht mehr markieren oder durchsuchen, und Formularfelder, Links und Anmerkungen werden entfernt. Behalte also das Original, wenn du sie brauchst. Unter Android werden nur die Bilder im PDF verkleinert."
+      "Auf dem iPhone verkleinert Standard die Bilder und behält Text, Links und Formularfelder. Maximal wandelt jede Seite in ein Bild um. Text lässt sich dann nicht mehr markieren oder durchsuchen, und Links und Formularfelder funktionieren nicht mehr. Unter Android werden nur die Bilder im PDF verkleinert."
      ]
     ]
    ],
@@ -336,7 +337,7 @@
     ],
     [
      "Kann ich nach dem Komprimieren noch Text markieren?",
-     "Unter Android ja. Auf dem iPhone wandelt die Komprimierung derzeit Seiten in Bilder um, daher lässt sich Text nicht markieren, und Formularfelder und Links werden entfernt. ProperPDF behält deine Originaldatei."
+     "Unter Android ja, auf dem iPhone mit Standard ebenfalls. Maximal wandelt auf dem iPhone Seiten in Bilder um, daher lässt sich Text nicht markieren. ProperPDF behält in beiden Fällen deine Originaldatei."
     ]
    ],
    "mockup_alt": "PDF-Komprimierungseinstellungen auf Android",

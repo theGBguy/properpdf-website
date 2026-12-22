@@ -14,6 +14,9 @@
  "compress-pdf": {
   "title": "Compress a PDF on iPhone and Android without uploading"
  },
+ "compress-pdf-to-size": {
+  "title": "Compress a PDF to 100 KB, 200 KB or 1 MB on your phone"
+ },
  "de": {
   "title": "ProperPDF: PDF-Tools, die deine Dateien nie hochladen"
  },
@@ -73,6 +76,9 @@
  },
  "image-to-pdf": {
   "title": "Turn photos into a PDF on your phone"
+ },
+ "is-ilovepdf-safe": {
+  "title": "Is iLovePDF safe for sensitive documents?"
  },
  "ja": {
   "title": "ProperPDF\uff1a\u30d5\u30a1\u30a4\u30eb\u3092\u30a2\u30c3\u30d7\u30ed\u30fc\u30c9\u3057\u306a\u3044PDF\u30a2\u30d7\u30ea"
@@ -162,7 +168,7 @@
   "title": "Sign a PDF on your phone without uploading it"
  },
  "split-pdf": {
-  "title": "Split a PDF on iPhone and Android without uploading"
+  "title": "Split a PDF on Android and iPhone, offline"
  },
  "support": {
   "title": "Support and contact"

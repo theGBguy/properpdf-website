@@ -22,6 +22,12 @@ QR_URL = f"https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&dat
 PUBLISHED = "2026-09-23"
 UPDATED = "2026-10-22"
 UPDATED_LABEL = "22 October 2026"
+# Pages whose content changed after UPDATED (English slugs; translations follow along).
+# Only list a page here when its content really changed.
+REVISED = "2026-12-22"
+REVISED_LABEL = "22 December 2026"
+REVISED_PAGES = {"guides", "split-pdf", "compress-pdf", "private-pdf-compressor", "compress-pdf-to-size", "is-ilovepdf-safe"}
+NEW_PAGES = {"compress-pdf-to-size", "is-ilovepdf-safe"}  # first published on REVISED
 
 # IndexNow keys are public by design: search engines fetch /<key>.txt to confirm
 # that whoever submits URLs controls the site. See scripts/indexnow.mjs.
@@ -63,7 +69,7 @@ EN_UI = {
     "download_ios": "Download on iPhone", "download_android": "Get it on Google Play",
     "footer_tagline": "Offline PDF tools for iPhone and Android.", "footer_bottom": "PDF processing on your device.",
     "cta_kicker": "GET THE APP", "cta_title": "Download ProperPDF", "cta_text": "Free on the App Store and Google Play. No account needed.",
-    "updated": "Updated {date}", "date": UPDATED_LABEL, "proof": "Offline processing · No account required",
+    "updated": "Updated {date}", "date": UPDATED_LABEL, "date_revised": REVISED_LABEL, "proof": "Offline processing · No account required",
     "faq_title": "Questions", "full_screenshot": "View full-size screenshot",
     "facts_caption": "{name} in ProperPDF at a glance", "row_ios": "iPhone and iPad", "row_android": "Android",
     "row_offline": "Works offline", "row_offline_v": "Yes", "row_uploads": "Files uploaded", "row_uploads_v": "No, processing happens on the device",
@@ -110,12 +116,18 @@ def schema_script(data: dict) -> str:
     return f'<script type="application/ld+json">{json.dumps(data, separators=(",", ":"))}</script>'
 
 
+def modified_date(path: str) -> str:
+    """ISO date a page last changed, for Article schema and the sitemap."""
+    english = next((en for en, group in ALTERNATES.items() if path in group.values()), path)
+    return REVISED if english.strip("/") in REVISED_PAGES else UPDATED
+
+
 def article_schema(title: str, description: str, path: str, section: str, faq: list | None) -> list[dict]:
     """Article + breadcrumb (+ FAQ) structured data for a content page."""
     url = f"{BASE}{path}"
     graph = [
         {"@type": "Article", "headline": title, "description": description, "url": url, "mainEntityOfPage": url,
-         "datePublished": PUBLISHED, "dateModified": UPDATED, "image": share_image(path),
+         "datePublished": REVISED if path.strip("/") in NEW_PAGES else PUBLISHED, "dateModified": modified_date(path), "image": share_image(path),
          "author": {"@id": f"{BASE}/#org"}, "publisher": {"@id": f"{BASE}/#org"}, "about": {"@id": f"{BASE}/#app"}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{BASE}/"},
@@ -193,7 +205,7 @@ def page(title: str, description: str, path: str, content: str, extra_schema: li
 <main id="main">{content}</main>
 <footer class="site-footer"><div class="container footer-main"><div><a class="brand" href="{ui["home"]}"><img src="/assets/icon.png" alt="" width="34" height="34"><span>ProperPDF</span></a><p>{escape(ui["footer_tagline"])}</p></div><div class="footer-links">{footer_html}</div></div><div class="container footer-bottom"><span>© 2026 ProperPDF</span>{language_links(en_path, ui["lang"])}<span>{escape(ui["footer_bottom"])}</span></div></footer>
 <script>(function () {{ var ua = navigator.userAgent; var platform = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) ? 'ios' : 'desktop'; document.body.dataset.platform = platform; document.querySelectorAll('.smart-download').forEach(function (link) {{ if (platform === 'android') {{ link.href = link.dataset.androidHref; link.innerHTML = link.dataset.androidLabel + ' <span aria-hidden="true">↗</span>'; }} }}); }}());</script>
-<script src="/site-data.js?v=1" defer></script>{scripts}
+<script src="/site-data.js?v=2" defer></script>{scripts}
 </body></html>'''
 
 
@@ -271,37 +283,40 @@ features = [
              ("Does merging lower the quality of my PDF?", "No. The pages are copied into the new file without being re-compressed."),
              ("Can I merge PDFs on iPhone without an app?", "On iOS 26 and later, yes: Apple's Preview app can insert pages from another PDF. See our guide to merging PDFs on iPhone without an app."),
          ], related=["split-pdf", "compress-pdf"]),
-    dict(slug="split-pdf", title="Split a PDF on iPhone and Android without uploading",
-         description="Extract pages from a PDF on iPhone, iPad or Android. Split by page range or every few pages, offline, with no account. Free to use.",
+    dict(slug="split-pdf", title="Split a PDF on Android and iPhone, offline",
+         description="How to split a PDF on Android or iPhone without uploading it: save a page range, pick single pages, or make a new file every few pages. Free to use.",
          lead="Keep the pages you need as a new PDF. The original stays untouched.",
-         answer="To split a PDF on your phone, open Split PDF in ProperPDF, choose the document, then enter a page range or split it every few pages. The app saves the extracted pages as a new PDF and leaves the original as it was. It runs offline on iPhone, iPad and Android, and it's free. Free exports carry a ProperPDF watermark, which Pro removes.",
-         steps_title="How to split a PDF in ProperPDF",
-         steps=["Open ProperPDF and tap Split PDF.", "Select the PDF you want to split.", "Choose how to split it: a range (for example pages 3 to 7) or an interval (a new file every N pages). On Android you can also tick individual pages.", "Save. The new PDF appears in your library and the original stays available."],
+         answer="To split a PDF on Android, open Split PDF in ProperPDF, choose the file, pick Range, Interval or Selection, tap Split PDF and choose a folder for the result. iPhone and iPad have the same three options and save to the app's library. It runs offline, so the file isn't uploaded. Splitting is free; without Pro, the new files carry a ProperPDF watermark.",
+         steps_title="How to split a PDF on Android",
+         steps=["Open ProperPDF, tap Split PDF and select the file.", "Under Select Split Type, choose Range, Interval or Selection.", "Set the start and end page, set how many pages go in each file, or tap the page thumbnails you want.", "Tap Split PDF and choose the folder to save in. The new files are named after the original, for example report_pages_3-7.pdf."],
          sections=[
-             ("Share only the pages that matter", ["A long PDF often holds more than the person receiving it needs: one chapter of a report, the signed pages of a contract, a single bank statement out of a year. Sending only those pages keeps the file small and keeps the rest private."]),
-             ("Need to rearrange instead?", ["Use Organize Pages to drag pages into a different order, rotate them or delete them. Use Merge PDF to bring pages from separate files together."]),
+             ("How to split a PDF on iPhone and iPad", {"steps": ["Open ProperPDF, tap Split PDF and select the file.", "Choose Range, Interval or Selection, then set the pages.", "Check the summary above the button, for example 4 pages into 1 file.", "Tap Split PDF. The result appears in your ProperPDF library, ready to share."]}),
+             ("Range, Interval or Selection?", ["Range saves one run of pages, such as pages 3 to 7, as a single PDF. Use it for a chapter or one month of a statement.", "Interval cuts the whole document into equal parts. An interval of 1 turns a 12-page PDF into 12 single-page files; an interval of 4 makes three files.", "Selection saves the pages you tick, even if they aren't next to each other, as one PDF. Use it for the signed pages of a contract."]),
+             ("Splitting on Android without an app", ["Many Android phones can save some pages of a PDF from the print screen. Open the PDF, choose Print, select Save as PDF as the printer, and change Pages from All to a range. It's free and adds no watermark, but it makes one file at a time. The menu names vary by phone."]),
+             ("Share only the pages that matter", ["A long PDF often holds more than the recipient needs. Sending one bank statement instead of the whole year keeps the file small and keeps the rest private."]),
          ],
          faq=[
-             ("Can I extract a single page from a PDF?", "Yes. Enter the same page as the start and end of the range, and ProperPDF saves that page as its own PDF."),
-             ("Does splitting change the original PDF?", "No. ProperPDF writes the extracted pages to a new file."),
-             ("Is splitting free?", "Yes, on iPhone and Android. Without Pro the saved file has a ProperPDF watermark."),
-         ], related=["merge-pdf", "pdf-to-image"]),
+             ("Can I extract a single page from a PDF?", "Yes. Choose Selection and tick that page, or use Range with the same start and end page."),
+             ("Can I split a PDF into separate pages?", "Yes. Choose Interval and set it to 1. ProperPDF saves every page as its own PDF."),
+             ("Does splitting change the original PDF?", "No. ProperPDF writes the extracted pages to new files."),
+             ("Is splitting free?", "Yes, on Android and iPhone. Without Pro the saved files have a ProperPDF watermark."),
+         ], related=["merge-pdf", "compress-pdf-to-size", "pdf-to-image"]),
     dict(slug="compress-pdf", title="Compress a PDF on iPhone and Android without uploading",
          description="Reduce PDF file size on iPhone, iPad or Android. ProperPDF compresses on the device, offline, so the document is never uploaded.",
          lead="Make a large PDF small enough to email, without sending it to an online compressor.",
-         answer="ProperPDF compresses PDFs on the phone itself: pick the file, lower the image resolution, check the estimated size and save a smaller copy. Nothing is uploaded, so it works offline. Compression is a Pro feature on iPhone, iPad and Android. It shrinks scanned and photo-heavy PDFs the most. A PDF that is mostly text may barely change, because text is already compact.",
+         answer="ProperPDF compresses PDFs on the phone itself: pick the file, choose how far to shrink it, check the estimated size and save a smaller copy. Nothing is uploaded, so it works offline. Compression is a Pro feature on iPhone, iPad and Android. It shrinks scanned and photo-heavy PDFs the most. A PDF that is mostly text may barely change, because text is already compact.",
          steps_title="How to compress a PDF in ProperPDF",
-         steps=["Open ProperPDF and tap Compress PDF.", "Select the PDF.", "Move the image resolution slider. Lower means a smaller file and softer images. The app shows the current size and an estimate of the new one.", "Save. ProperPDF writes a new, smaller copy and keeps the original.", "Open the copy and zoom in on small text and signatures before you send it."],
+         steps=["Open ProperPDF and tap Compress PDF.", "Select the PDF.", "On iPhone, choose Standard to keep text and links, or Maximum for the smallest file. On Android, and in Maximum on iPhone, move the image resolution slider: lower means a smaller file and softer images.", "Compare the current size with the estimated size.", "Save. ProperPDF writes a new, smaller copy and keeps the original.", "Open the copy and zoom in on small text and signatures before you send it."],
          sections=[
              ("Why compress on the device", ["Online compressors have to receive your file before they can shrink it. That is fine for a flyer, less fine for a payslip, a medical letter or a signed contract. ProperPDF does the same job without the upload."]),
-             ("Getting a smaller file", ["Scans and photo-heavy PDFs shrink the most; a 20-page text export from Word has very little to give. If the file is still too big, split off or delete the pages the recipient doesn't need, which cuts size without touching quality.", "On iPhone, compression currently turns each page into an image. Text in the copy can no longer be selected or searched, and form fields, links and annotations are removed, so keep the original if you need those. On Android, only the images inside the PDF are shrunk."]),
+             ("Getting a smaller file", ["Scans and photo-heavy PDFs shrink the most; a 20-page text export from Word has very little to give. If the file is still too big, split off or delete the pages the recipient doesn't need, which cuts size without touching quality.", "On iPhone, Standard shrinks the images and keeps text, links and form fields. Maximum turns each page into an image, so text can no longer be selected or searched and links and form fields stop working. On Android, only the images inside the PDF are shrunk."]),
          ],
          faq=[
              ("Is PDF compression free in ProperPDF?", "No. Compress PDF is part of Pro on both iPhone and Android."),
              ("How much smaller will my PDF get?", "It depends on the file. Scans and photo-heavy PDFs often shrink a lot; text-only PDFs may hardly change. The app shows an estimated size before you save."),
              ("Will compression make my PDF blurry?", "Lower resolutions soften images and scanned text. Save, zoom in on the smallest text, and pick a higher setting if it's hard to read."),
-             ("Will I still be able to select text after compressing?", "On Android, yes. On iPhone, compression currently turns pages into images, so text can't be selected and form fields and links are removed. ProperPDF keeps your original file."),
-         ], related=["split-pdf", "merge-pdf"]),
+             ("Will I still be able to select text after compressing?", "Yes on Android, and on iPhone with Standard. Maximum on iPhone turns pages into images, so text can't be selected. ProperPDF keeps your original file either way."),
+         ], related=["compress-pdf-to-size", "split-pdf", "merge-pdf"]),
     dict(slug="pdf-to-image", title="Convert PDF pages to images offline",
          description="Export PDF pages as PNG or JPEG images on iPhone, iPad or Android, offline and without uploading the document.",
          lead="Turn the pages you choose into PNG or JPEG images.",
@@ -382,7 +397,8 @@ def article_body(item: dict, ui: dict | None = None, illustration: tuple | None 
 
 def hero(kicker: str, item: dict, ui: dict | None = None) -> str:
     ui = ui or EN_UI
-    return f'''<div class="content-hero guide-hero"><div class="container"><p class="kicker">{kicker}</p><h1>{escape(item["title"])}</h1><p>{escape(item["lead"])}</p><p class="landing-proof">{escape(ui["proof"])}</p>{download_buttons("tool-header", ui)}<p class="updated">{escape(ui["updated"].format(date=ui["date"]))}</p></div></div>'''
+    date = ui["date_revised"] if item.get("en_slug", item.get("slug")) in REVISED_PAGES else ui["date"]
+    return f'''<div class="content-hero guide-hero"><div class="container"><p class="kicker">{kicker}</p><h1>{escape(item["title"])}</h1><p>{escape(item["lead"])}</p><p class="landing-proof">{escape(ui["proof"])}</p>{download_buttons("tool-header", ui)}<p class="updated">{escape(ui["updated"].format(date=date))}</p></div></div>'''
 
 
 def feature_html(item: dict) -> str:
@@ -437,12 +453,12 @@ guides = [
     dict(slug="private-pdf-compressor", title="Compress a PDF without uploading it",
          description="Shrink a PDF privately on iPhone, iPad or Android. ProperPDF compresses on the device instead of sending the file to an online compressor.",
          lead="Shrink a PDF for email without handing it to a website.",
-         answer="To compress a PDF without uploading it, use an app that does the work on your phone. In ProperPDF, open Compress PDF, pick the file, lower the image resolution and save a smaller copy. The file never leaves the device and the tool works offline. Compression is part of ProperPDF Pro on iPhone, iPad and Android.",
+         answer="To compress a PDF without uploading it, use an app that does the work on your phone. In ProperPDF, open Compress PDF, pick the file, choose how far to shrink it and save a smaller copy. The file never leaves the device and the tool works offline. Compression is part of ProperPDF Pro on iPhone, iPad and Android.",
          steps_title="Compress privately in four steps",
-         steps=["Open ProperPDF and tap Compress PDF.", "Select the PDF.", "Lower the image resolution until the estimated size is small enough.", "Save the copy, then zoom in on small text and signatures to check them."],
+         steps=["Open ProperPDF and tap Compress PDF.", "Select the PDF.", "On iPhone, start with Standard and switch to Maximum if you need a smaller file. On Android, lower the image resolution until the estimated size is small enough.", "Save the copy, then zoom in on small text and signatures to check them."],
          sections=[
              ("Why not an online compressor?", ["Sites like Smallpdf and iLovePDF process your file on their servers. Smallpdf says it deletes uploads after one hour, and for most documents that's fine. For a payslip, a medical letter or a signed contract, skipping the upload removes the question."]),
-             ("If the file is still too big", ["Text-heavy PDFs have little to compress. Remove the pages the recipient doesn't need with Split PDF or Organize Pages, which cuts size without touching quality.", "On iPhone, compression currently turns pages into images, so the copy loses selectable text, form fields and links. Keep the original if you need them."]),
+             ("If the file is still too big", ["Text-heavy PDFs have little to compress. Remove the pages the recipient doesn't need with Split PDF or Organize Pages, which cuts size without touching quality.", "On iPhone, Standard keeps text, links and form fields. Maximum makes smaller files by turning pages into images, so the copy loses all three. Keep the original if you need them."]),
          ],
          faq=[
              ("Can I compress a PDF offline?", "Yes. ProperPDF compresses PDFs on iPhone, iPad and Android without an internet connection."),
@@ -556,6 +572,10 @@ SRC = {
     "ilovepdf_pricing": ("iLovePDF pricing", "https://www.ilovepdf.com/pricing"),
     "ilovepdf_faq": ("iLovePDF help and FAQ", "https://www.ilovepdf.com/help/faq"),
     "ilovepdf_privacy": ("iLovePDF privacy policy", "https://www.ilovepdf.com/help/privacy"),
+    "ilovepdf_security": ("iLovePDF security and data protection", "https://www.ilovepdf.com/help/security"),
+    "smallpdf_safe": ("Smallpdf: Is Smallpdf safe?", "https://smallpdf.com/blog/is-smallpdf-safe"),
+    "smallpdf_privacy": ("Smallpdf privacy notice", "https://smallpdf.com/privacy"),
+    "irs_w9": ("IRS Form W-9, the test document", "https://www.irs.gov/pub/irs-pdf/fw9.pdf"),
     "foxit_play": ("Foxit PDF Editor on Google Play", "https://play.google.com/store/apps/details?id=com.foxit.mobile.pdf.lite&hl=en_US"),
     "foxit_sub": ("Foxit mobile help: subscribe and activate", "https://help.foxit.com/manuals/pdf-editor/mobile/en_us/2026.4.0/Subscribe_and_Activate_Foxit_PDF_Editor.html"),
     "xodo_plans": ("Xodo plans explained", "https://xodo.com/blog/xodo-plans-explained"),
@@ -735,24 +755,108 @@ comparisons = [
          ],
          sources=["preview_start", "preview_pages", "files_topics", "drive_scan"],
          related=["merge-pdf", "offline-pdf-merger-android", "best-offline-pdf-apps"]),
+    dict(slug="compress-pdf-to-size", shot=("android/3compress-portrait.png", "Compress PDF screen in ProperPDF on Android with the image resolution slider and estimated size", "On Android, lower the slider and compare the estimated size with your limit."), kicker="GUIDE",
+         title="Compress a PDF to 100 KB, 200 KB or 1 MB on your phone",
+         description="How to get a PDF under 100 KB, 200 KB, 500 KB or 1 MB on Android or iPhone, with measured results showing which settings stay readable.",
+         lead="What it takes to get under an upload limit, and when the text stops being readable.",
+         answer="To get a PDF under an upload limit, lower its image quality until the estimated size fits, or remove pages you don't need. In our test, a one-page 1.3 MB scan came down to 134 KB on iPhone and 112 KB on Android with the text still readable. ProperPDF does this offline and shows an estimate before you save, but you can't type an exact target size, and compression needs Pro.",
+         disclosure="We make ProperPDF. We ran its compression code on the files described below; other apps will give different results.",
+         steps_title="How to get a PDF under a size limit",
+         steps=["Remove the pages the form doesn't ask for, using Split PDF.", "Open Compress PDF in ProperPDF and select the file.", "On iPhone, try Standard first. If the estimate is still too big, switch to Maximum and lower the image resolution. On Android, lower the image resolution slider.", "Stop as soon as the estimated size is under the limit, then save.", "Check the saved file's real size, then zoom in on names, dates and ID numbers before you upload it."],
+         sections=[
+             ("What we measured", {"before": ["The test file is the public IRS Form W-9, turned into 300 dpi colour page images with added grain to imitate a scan."],
+                 "table": (["Setting", "1 page (1.3 MB)", "6 pages (8.4 MB)", "Small print"], [
+                     ["iPhone, Standard", "811 KB", "5.0 MB", "Sharp"],
+                     ["iPhone, Maximum 75%", "134 KB", "788 KB", "Soft but readable"],
+                     ["iPhone, Maximum 50%", "68 KB", "386 KB", "Hard to read"],
+                     ["iPhone, Maximum 25%", "26 KB", "131 KB", "Unreadable"],
+                     ["Android, 75%", "658 KB", "4.1 MB", "Sharp"],
+                     ["Android, 50%", "377 KB", "2.4 MB", "Clear"],
+                     ["Android, 25%", "112 KB", "681 KB", "Rough but readable"],
+                     ["Android, 10%", "22 KB", "133 KB", "Unreadable"]]),
+                 "after": ["Measured on 22 December 2026 with the compression code from ProperPDF 1.5.1 for iPhone, run in the iOS simulator, and 1.5.0 for Android, run in a test environment on a computer. Real scans vary with paper, lighting and camera."]}),
+             ("How many scanned pages fit", {"before": ["Using the lowest settings that stayed readable in our test, a scanned page took about 131 KB on iPhone and 114 KB on Android. That gives a rough page budget:"],
+                 "table": (["Limit", "iPhone, Maximum 75%", "Android, 25%"], [
+                     ["100 KB", "Less than 1 page", "Less than 1 page"],
+                     ["200 KB", "1 page", "1 page"],
+                     ["300 KB", "2 pages", "2 pages"],
+                     ["500 KB", "3 pages", "4 pages"],
+                     ["1 MB", "7 pages", "8 pages"]]),
+                 "after": ["For 100 KB, crop or rescan the page in good light before compressing it further. A blank margin or a grey background still takes up space."]}),
+             ("When compressing won't help", ["A PDF exported from Word or a website is mostly text, which is already compact. The original 141 KB W-9 didn't get smaller with Standard on iPhone, and only reached 132 KB on Android. Removing pages works better for these files. ProperPDF keeps the original version if compressing would make it bigger."]),
+             ("Free ways to do it", ["Compression is a Pro tool in ProperPDF, so it may not be worth buying for a single form. On iOS 26 and later, Apple's Preview app can export a smaller copy with a size slider. PDFgear is free on iPhone and Android. An online compressor is also fine for a document with nothing private in it."]),
+         ],
+         faq=[
+             ("Can ProperPDF compress a PDF to exactly 200 KB?", "No. You choose the quality and the app estimates the size. Lower the setting until the estimate is under 200 KB, then check the saved file."),
+             ("Why does my PDF look blurry after compressing to 100 KB?", "Small files are made by throwing away image detail. In our test, the settings that got a scanned page well under 100 KB made small print hard or impossible to read."),
+             ("Can I still select text after compressing?", "Yes on Android, and on iPhone with Standard, if the PDF had selectable text to begin with. Maximum on iPhone turns pages into images."),
+             ("Is my PDF uploaded?", "No. ProperPDF compresses it on your phone, so it also works in airplane mode."),
+         ],
+         sources=["irs_w9", "preview_export", "pdfgear", "pdfgear_android"],
+         sources_note="Links checked 22 December 2026.",
+         related=["compress-pdf", "split-pdf", "private-pdf-compressor"]),
+    dict(slug="is-ilovepdf-safe", kicker="GUIDE",
+         title="Is iLovePDF safe for sensitive documents?",
+         description="What iLovePDF and Smallpdf say they do with your files, what you can't check yourself, and which documents are better kept off any server.",
+         lead="It's an established service with clear rules. The real question is which files you should upload at all.",
+         answer="iLovePDF is a reasonable choice for everyday files. It encrypts uploads, says it deletes them within two hours, and says it never uses them to train AI. But its website still puts a copy of your document on its servers, and you can't check the deletion yourself. For a passport, payslip, medical letter or client contract, a tool that works on your own device avoids that risk.",
+         disclosure="We make ProperPDF, an offline alternative, so we have an interest here. The table uses each company's own published statements, linked under Sources.",
+         table=(["", "iLovePDF", "Smallpdf"], [
+             ["Where files are processed", "Its servers, in the European Economic Area by default", "Servers in the EU"],
+             ["When files are deleted", "Within 2 hours, or when you press Delete now", "After 1 hour with the free tools"],
+             ["What stays longer", "Signed documents and their audit trail: 5 years", "Files saved to your account, until you delete them"],
+             ["Used to train AI", "It says no", "It says files used with its AI tools are not"],
+             ["Security certification", "ISO/IEC 27001:2022", "ISO/IEC 27001"],
+         ]),
+         sections=[
+             ("What those promises don't cover", ["Encryption protects the file on its way to the server and in storage. The service still has to open the file to merge or compress it, so it isn't sealed from the company the way an encrypted chat is.", "Deletion within two hours is a policy, not something you can see happen. The certification shows that security is managed and audited. It isn't a guarantee about any single file.", "None of this suggests iLovePDF is careless. It applies to every tool that works by upload."]),
+             ("Which files are fine to upload?", {"before": ["Ask what would happen if the file leaked. This is our own rule of thumb:"],
+                 "table": (["Document", "Upload it?"], [
+                     ["Flyers, published reports, class handouts", "Fine"],
+                     ["A CV or an ordinary receipt", "Usually fine; check for your address and account numbers"],
+                     ["Passport, ID card or driving licence", "Better kept on your device"],
+                     ["Bank statement, payslip or tax form", "Better kept on your device"],
+                     ["Medical letters and results", "Better kept on your device"],
+                     ["Client files, contracts, anything under an NDA", "Check your employer's or client's rules first"]]),
+                 "after": []}),
+             ("If you do use iLovePDF", ["Press Delete now on the download page instead of waiting for the two hours. Avoid shared computers, because the result also lands in the downloads folder. Remember that documents signed through its signature service are kept for five years."]),
+             ("How to avoid the upload", ["On a computer, iLovePDF's own desktop app processes files locally, and Preview on a Mac can merge and sign PDFs. iLovePDF says its mobile app works on the device or on its servers depending on the tool, so don't assume a phone app is offline.", "On a phone, ProperPDF merges and splits PDFs on the device for free, with a watermark, and compresses, signs and locks them with Pro. PDFgear is free and says its Android tools work offline, apart from the AI assistant. To check any app yourself, turn on airplane mode and try the tool. If it finishes the job, it didn't need a server."]),
+         ],
+         faq=[
+             ("Is iLovePDF safe for a passport or ID scan?", "iLovePDF says it encrypts the file and deletes it within two hours. An ID scan is hard to undo if it ever leaks, so we'd use a tool that keeps it on your device."),
+             ("Does iLovePDF keep my files?", "It says files are deleted within two hours, or as soon as you press Delete now. Documents signed through its signature service are kept for five years. It also keeps a record of the tool used and the file name."),
+             ("Is Smallpdf safe?", "It makes similar promises: encrypted transfers, ISO 27001 certification, and deletion after one hour with its free tools. Files you save to a Smallpdf account stay until you delete them."),
+             ("Does iLovePDF work offline?", "Its desktop app processes files on your computer. The website uploads them, and the mobile app does either, depending on the tool."),
+         ],
+         sources=["ilovepdf_security", "ilovepdf_privacy", "smallpdf_safe", "smallpdf_privacy", "pdfgear_android"],
+         sources_note="Read on 22 December 2026. These are the companies' own statements, and they can change.",
+         related=["ilovepdf-smallpdf-alternatives", "private-pdf-workflow", "how-offline-works"]),
 ]
 
 
 def comparison_html(item: dict) -> str:
     blocks = [f'<p class="answer">{escape(item["answer"])}</p>']
     if item.get("disclosure"):
-        blocks.append('<p class="disclosure">We make ProperPDF. The other apps are described from their own store listings, pricing and help pages, linked under Sources.</p>')
-    if item.get("table"):
-        headers, rows = item["table"]
+        text = item["disclosure"] if isinstance(item["disclosure"], str) else "We make ProperPDF. The other apps are described from their own store listings, pricing and help pages, linked under Sources."
+        blocks.append(f'<p class="disclosure">{escape(text)}</p>')
+
+    def data_table(table: tuple) -> str:
+        headers, rows = table
         head = "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
         body = "".join("<tr>" + f'<th scope="row">{escape(row[0])}</th>' + "".join(f"<td>{escape(cell)}</td>" for cell in row[1:]) + "</tr>" for row in rows)
-        blocks.append(f'<div class="table-wrap"><table class="facts-table compare-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+        fit = " fit-table" if len(headers) <= 4 else ""  # narrow enough to show whole on a phone
+        return f'<div class="table-wrap"><table class="facts-table compare-table{fit}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+    if item.get("table"):
+        blocks.append(data_table(item["table"]))
     sections = list(item["sections"])
     if item.get("steps"):
         sections.insert(0, (item["steps_title"], {"steps": item["steps"]}))
     shot_index = 0 if item.get("steps") else min(1, len(sections) - 1)
     for index, (title, paragraphs) in enumerate(sections):
-        if isinstance(paragraphs, dict):
+        if isinstance(paragraphs, dict) and "table" in paragraphs:
+            html = "".join(map(paragraph, paragraphs["before"])) + data_table(paragraphs["table"]) + "".join(map(paragraph, paragraphs["after"]))
+        elif isinstance(paragraphs, dict):
             html = '<ol class="steps">' + "".join(f"<li>{escape(step)}</li>" for step in paragraphs["steps"]) + "</ol>"
         else:
             html = "".join(map(paragraph, paragraphs))
@@ -761,11 +865,13 @@ def comparison_html(item: dict) -> str:
         blocks.append(f"<section><h2>{escape(title)}</h2>{html}</section>")
     blocks.append(faq_html(item["faq"]))
     sources = "".join(f'<li><a href="{escape(SRC[key][1])}" rel="nofollow noopener" target="_blank">{escape(SRC[key][0])}</a></li>' for key in item["sources"])
-    blocks.append(f'<section class="sources"><h2>Sources</h2><p>Checked {CHECKED_LABEL}. Prices are US prices and change. ProperPDF uses regional pricing, so check the store for your local price.</p><ol>{sources}</ol></section>')
+    note = item.get("sources_note", f"Checked {CHECKED_LABEL}. Prices are US prices and change. ProperPDF uses regional pricing, so check the store for your local price.")
+    blocks.append(f'<section class="sources"><h2>Sources</h2><p>{escape(note)}</p><ol>{sources}</ol></section>')
     return "".join(blocks)
 
 
 page_lookup = {item["slug"]: item for item in features + guides + comparisons}
+page_lookup["how-offline-works"] = {"title": "How ProperPDF works offline", "description": "What runs on your phone, what uses the internet, and how to check it yourself."}
 page_lookup["pricing"] = {"title": "ProperPDF pricing: what's free and what's Pro"}
 
 
@@ -945,13 +1051,12 @@ for item in comparisons:
 # Guides hub: grouped by task as plain lists, so a reader finds the job, not a card wall.
 GUIDE_GROUPS = [
     ("Merge and split", ["merge-pdf", "split-pdf", "offline-pdf-merger-android", "merge-pdf-iphone-without-app"]),
-    ("Compress", ["compress-pdf", "private-pdf-compressor"]),
+    ("Compress", ["compress-pdf", "compress-pdf-to-size", "private-pdf-compressor"]),
     ("Sign, fill and protect", ["sign-pdf", "fill-pdf", "lock-pdf"]),
     ("Scan and convert", ["scan-to-pdf", "image-to-pdf", "pdf-to-image"]),
     ("Choosing a PDF app", ["best-offline-pdf-apps", "acrobat-alternatives", "ilovepdf-smallpdf-alternatives", "properpdf-vs-adobe-acrobat", "properpdf-vs-pdf-expert"]),
-    ("Offline and privacy", ["how-offline-works", "private-pdf-workflow", "offline-pdf-editor-iphone", "offline-pdf-editor-android"]),
+    ("Offline and privacy", ["how-offline-works", "is-ilovepdf-safe", "private-pdf-workflow", "offline-pdf-editor-iphone", "offline-pdf-editor-android"]),
 ]
-page_lookup["how-offline-works"] = {"title": "How ProperPDF works offline", "description": "What runs on your phone, what uses the internet, and how to check it yourself."}
 listed = {slug for _, slugs_ in GUIDE_GROUPS for slug in slugs_}
 missing = [item["slug"] for item in features + guides + comparisons if item["slug"] not in listed]
 assert not missing, f"Add these pages to GUIDE_GROUPS: {missing}"
@@ -1103,7 +1208,7 @@ index_path.write_text(index_html, encoding="utf-8")
 
 paths = ["/", "/features", "/guides", "/pricing", "/how-offline-works", "/changelog", "/about", "/press", "/support", "/privacy-policy", "/terms-of-service"] + [f"/{item['slug']}" for item in features + guides + comparisons]
 paths += [path for data in LOCALE_DATA.values() for path in data["paths"].values()]
-sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{xml_escape(BASE + path)}</loc><lastmod>{UPDATED}</lastmod></url>\n" for path in paths) + "</urlset>\n"
+sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{xml_escape(BASE + path)}</loc><lastmod>{modified_date(path)}</lastmod></url>\n" for path in paths) + "</urlset>\n"
 (PUBLIC / "sitemap.xml").write_text(sitemap, encoding="utf-8")
 # Titles for scripts/og_images.py, which renders /og/<slug>.png locally (it needs a browser,
 # so it isn't part of the Cloudflare build). Re-run it after adding pages or changing titles.

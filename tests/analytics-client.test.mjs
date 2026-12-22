@@ -28,6 +28,11 @@ test('campaigns override referrers; unknown campaign values are not transmitted'
   assert.equal(visit({ referrer: 'https://google.com.evil.test/' }).sent[0].source, 'other_referral');
   assert.equal(visit().sent[0].source, 'direct');
 });
+test('AI assistant links tagged with a domain count as that assistant', () => {
+  assert.equal(visit({ url: 'https://tryproperpdf.app/?utm_source=chatgpt.com' }).sent[0].source, 'chatgpt');
+  assert.equal(visit({ url: 'https://tryproperpdf.app/?utm_source=perplexity.ai' }).sent[0].source, 'perplexity');
+  assert.equal(visit({ url: 'https://tryproperpdf.app/?utm_source=constructor' }).sent[0].source, 'other_campaign');
+});
 test('privacy signals suppress events; expired attribution is discarded', () => {
   for (const navigator of [{ doNotTrack: '1' }, { globalPrivacyControl: true }]) assert.equal(visit({ navigator }).sent.length, 0);
   const storage = new Map([['properpdf-attribution', JSON.stringify({ source: 'reddit', landing: '/', expires: 1 })]]);
