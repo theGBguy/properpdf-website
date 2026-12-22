@@ -5,15 +5,15 @@ import { runInNewContext } from 'node:vm';
 const script = readFileSync(new URL('../public/site-data.js', import.meta.url), 'utf8');
 function visit({ url = 'https://tryproperpdf.app/', referrer = '', storage = new Map(), navigator = {} } = {}) {
   const sent = [];
-  let click;
+  let click, demo;
   runInNewContext(script, {
     URL, URLSearchParams, Date, navigator, location: new URL(url),
     sessionStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     document: { referrer, querySelector: selector => selector.includes('canonical') ? { href: new URL(new URL(url).pathname, url).href } : null,
-      addEventListener: (event, handler) => { click = handler; } },
+      addEventListener: (event, handler) => { if (event === 'click') click = handler; else demo = handler; } },
     fetch: (url, options) => { sent.push(JSON.parse(options.body)); return Promise.resolve(); }
   });
-  return { sent, click: () => click({ target: { closest: () => ({ href: 'https://apps.apple.com/app/id6760956540' }) } }) };
+  return { sent, demo: detail => demo({ detail }), click: () => click({ target: { closest: () => ({ href: 'https://apps.apple.com/app/id6760956540' }) } }) };
 }
 test('keeps Google attribution across internal navigation and store clicks without raw URLs', () => {
   const storage = new Map();
@@ -37,4 +37,13 @@ test('privacy signals suppress events; expired attribution is discarded', () => 
   for (const navigator of [{ doNotTrack: '1' }, { globalPrivacyControl: true }]) assert.equal(visit({ navigator }).sent.length, 0);
   const storage = new Map([['properpdf-attribution', JSON.stringify({ source: 'reddit', landing: '/', expires: 1 })]]);
   assert.equal(visit({ storage }).sent[0].source, 'direct');
+});
+test('a store click after a finished sample is also counted for that sample', () => {
+  const view = visit();
+  view.demo({ event: 'demo_start', tool: 'sign' });
+  view.click();
+  view.demo({ event: 'demo_done', tool: 'sign' });
+  view.click();
+  assert.deepEqual(view.sent.map(event => event.event), ['page_view', 'demo_start', 'download_click', 'demo_done', 'download_click', 'demo_store_click']);
+  assert.deepEqual(view.sent.at(-1), { event: 'demo_store_click', path: '/', tool: 'sign' });
 });

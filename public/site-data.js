@@ -66,11 +66,25 @@
     }).catch(() => {});
   }
   record('page_view');
+  // Samples on the page: which one was started, finished, or followed by a store click.
+  let finished = null;
+  function recordDemo(event, tool) {
+    fetch('/api/events', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event, path, tool }), keepalive: true, credentials: 'omit'
+    }).catch(() => {});
+  }
+  document.addEventListener('properpdf:demo', ({ detail }) => {
+    if (detail.event === 'demo_done') finished = detail.tool;
+    recordDemo(detail.event, detail.tool);
+  });
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
     if (!link) return;
     const url = new URL(link.href, location.href);
     if (url.hostname === 'apps.apple.com') record('download_click', 'ios');
     else if (url.hostname === 'play.google.com') record('download_click', 'android');
+    else return;
+    if (finished) recordDemo('demo_store_click', finished);
   });
 })();

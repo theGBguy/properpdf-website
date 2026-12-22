@@ -9,16 +9,13 @@
   "footer_tagline": "Offline PDF tools for iPhone and Android.",
   "footer_bottom": "PDF processing on your device.",
   "footer_english": "More guides (in English)",
-  "cta_kicker": "GET THE APP",
   "cta_title": "Download ProperPDF",
   "cta_text": "Free on the App Store and Google Play. No account needed.",
   "updated": "Updated {date}",
   "date": "22 October 2026",
   "date_revised": "22 December 2026",
-  "proof": "Offline processing · No account required",
-  "kicker_tool": "PROPERPDF GUIDE",
   "faq_title": "Questions",
-  "related_kicker": "MORE PDF TOOLS",
+  "related_kicker": "More PDF tools",
   "all_tools_en": "All tools (in English)",
   "free_vs_pro": "Free vs Pro",
   "full_screenshot": "View full-size screenshot",
@@ -55,66 +52,52 @@
    "Fill PDF forms": "Fill PDF forms",
    "Lock and unlock PDF (password)": "Lock and unlock PDF (password)",
    "AI chat and summary (on-device)": "AI chat and summary (on-device)"
-  }
+  },
+  "get_app": "Get the app",
+  "menu": "Menu"
  },
  "home": {
-  "title": "ProperPDF: PDF tools that never upload your files",
-  "description": "ProperPDF merges, splits, compresses, signs and scans PDFs on your iPhone or Android phone. Files never leave the device, it works offline, and there's no account.",
-  "h1_a": "PDF tools that never upload",
-  "h1_em": "your files.",
-  "lede": "Merge, split, compress, sign and scan PDFs on your iPhone or Android phone. Everything happens on the device, so it works offline and you don't need an account.",
-  "proof": "Free to download · No ads · No account",
-  "tools_title": "The everyday PDF jobs, done on your phone.",
-  "tools": {
-   "merge-pdf": [
-    "Merge",
-    "Pick the files, drag them into order, save one PDF."
+  "title": "ProperPDF: Offline PDF app for iPhone and Android",
+  "description": "Scan, merge and split PDFs for free on iPhone and Android, or compress, sign and lock them with Pro. Works offline, with no uploads and no account.",
+  "h1": "PDF tools for iPhone and Android that never upload your files",
+  "lede": "Try four of them below on our sample pages. Then get the app and use them on your own PDFs, even in airplane mode.",
+  "proof": "Free to download. No ads, no account.",
+  "also": "Also in the app:",
+  "also_items": [
+   [
+    "scan-to-pdf",
+    "scan with the camera"
    ],
-   "split-pdf": [
-    "Split",
-    "Pull out a page range, or a new file every few pages."
+   [
+    "fill-pdf",
+    "fill forms"
    ],
-   "compress-pdf": [
-    "Compress",
-    "See the estimated size before you save a smaller copy."
+   [
+    "lock-pdf",
+    "lock with a password"
    ],
-   "fill-pdf": [
-    "Fill forms",
-    "Type into form fields and tick the checkboxes."
+   [
+    "image-to-pdf",
+    "photos to PDF"
    ],
-   "lock-pdf": [
-    "Lock",
-    "Add a password before you send something private."
+   [
+    "pdf-to-image",
+    "PDF to images"
    ]
+  ],
+  "air": {
+   "on_h": "Turn off your internet",
+   "on_p": "Go on, switch on airplane mode. This page will notice, and the samples above will keep working. ProperPDF's PDF tools work offline too, because your files are never sent anywhere.",
+   "off_h": "See? Still working",
+   "off_p": "You're offline and the samples above still work. ProperPDF's PDF tools do the same with your own files.",
+   "label": "Your device is",
+   "on": "online",
+   "off": "offline",
+   "link": "What the app does use the internet for"
   },
-  "tools_more": "Also in the app: scan to PDF, sign, organize pages, images to PDF, PDF to images, edit metadata, and an on-device AI chat.",
-  "demo_title": "Sign a PDF in half a minute.",
-  "demo_text": "Draw your signature once, place it, save. This is the real app on an iPhone, start to finish.",
-  "demo_link": "How signing works",
-  "offline_title": "Your files stay on your phone.",
-  "offline_p1": "Online PDF tools have to upload your file before they can work on it. ProperPDF does the same jobs on the device, which matters for tax forms, contracts, IDs and medical letters.",
-  "offline_p2": "Don't take our word for it: turn on airplane mode and merge a PDF.",
-  "facts": [
-   [
-    "Where files are processed",
-    "On your phone or tablet"
-   ],
-   [
-    "Uploads",
-    "None"
-   ],
-   [
-    "Internet",
-    "Not needed (the AI chat downloads its model once)"
-   ],
-   [
-    "Account",
-    "None"
-   ],
-   [
-    "Ads",
-    "None"
-   ]
+  "quote": [
+   "Excellent PDF editor! Simple, fast, and very easy to use.",
+   "Rawand Osman, App Store review"
   ],
   "pricing_title": "Free to start. Pay once if you need more.",
   "free_h": "Free",
@@ -141,10 +124,121 @@
     "Which devices does it run on?",
     "iPhone and iPad with iOS 17 or later, and Android phones and tablets with Android 8.0 or later."
    ]
+  ]
+ },
+ "demo": {
+  "label": "Try the tools",
+  "jobs": {
+   "merge": [
+    "Merge",
+    "Drag the pages into the order you want."
+   ],
+   "split": [
+    "Split",
+    "Send one month, not the whole statement."
+   ],
+   "compress": [
+    "Compress",
+    "Shrink a scan and watch the small print."
+   ],
+   "sign": [
+    "Sign",
+    "Sign the lease with your finger or mouse."
+   ]
+  },
+  "msg": {
+   "merge": "Drag a page to change its place.",
+   "split": "Tap the months you want to send.",
+   "compress": "Move the slider and read the small print.",
+   "sign": "Draw your signature on the line."
+  },
+  "go": {
+   "merge": "Merge 3 files",
+   "split0": "Save pages",
+   "split1": "Save 1 page",
+   "split": "Save {n} pages",
+   "compress": "Save smaller copy",
+   "sign": "Save signed copy"
+  },
+  "done": {
+   "merge": "One PDF, 3 pages, in your order.",
+   "split1": "New PDF with 1 page. The statement is unchanged.",
+   "split": "New PDF with {n} pages. The statement is unchanged.",
+   "compress": "Saved. 1.3 MB is now {size}.",
+   "sign": "Signed, without printing a page."
+  },
+  "after": {
+   "merge": "That was Merge. In the app, pick as many of your own PDFs as you need.",
+   "split": "That was Split. The app does this with your own documents and keeps the original.",
+   "compress": "These are real results from the Android app's compressor. The app shows an estimate before you save.",
+   "sign": "That was Sign. In the app, draw it once and place it on any page."
+  },
+  "free_note": "Free, with a watermark that Pro removes.",
+  "pro_note": "It's part of Pro.",
+  "see": "See it in the app",
+  "back": "Back to the sample",
+  "again": "Start again",
+  "clear": "Clear",
+  "sample": "Use a sample signature",
+  "docs": [
+   [
+    "Boarding pass",
+    "KTM to PKR",
+    [
+     "Seat 14A",
+     "Gate 3",
+     "Boards 09:40"
+    ]
+   ],
+   [
+    "Hotel booking",
+    "3 nights",
+    [
+     "Lakeside, Pokhara",
+     "Check-in 14:00",
+     "Room for two"
+    ]
+   ],
+   [
+    "Travel insurance",
+    "Policy",
+    [
+     "Starts Friday",
+     "Two travellers",
+     "Medical and baggage"
+    ]
+   ]
   ],
-  "download_title_a": "Keep your PDFs",
-  "download_title_em": "on your device.",
-  "download_text": "ProperPDF for iPhone, iPad and Android."
+  "move": "Use the left and right arrow keys to move it.",
+  "months": [
+   "January",
+   "February",
+   "March",
+   "April",
+   "May",
+   "June"
+  ],
+  "statement": "Statement",
+  "page": "Page {n}",
+  "resolution": "Image resolution",
+  "original": "Original",
+  "verdicts": [
+   "Sharp",
+   "Sharp",
+   "Clear",
+   "Rough but readable",
+   "Unreadable"
+  ],
+  "size0": "1.3 MB",
+  "lease": [
+   "Lease agreement",
+   "The tenant agrees to rent the flat at 12 Lake Road for twelve months, starting on the first of March.",
+   "Rent is due on the first day of each month. Either side may end the lease with sixty days' notice.",
+   "Tenant signature"
+  ],
+  "canvas": "Signature area. Draw here, or use the sample signature button.",
+  "shot": "{name} screen in ProperPDF",
+  "scan_alt": "Scanned form at the chosen quality"
  },
  "pricing": {
   "slug": "pricing",

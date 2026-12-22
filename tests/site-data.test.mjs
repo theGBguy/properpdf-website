@@ -9,6 +9,7 @@ function database() {
   const sql = new DatabaseSync(':memory:');
   sql.exec(readFileSync(new URL('../migrations/0001_site_data.sql', import.meta.url), 'utf8'));
   sql.exec(readFileSync(new URL('../migrations/0002_analytics_sources.sql', import.meta.url), 'utf8'));
+  sql.exec(readFileSync(new URL('../migrations/0003_demo_events.sql', import.meta.url), 'utf8'));
   return { sql, prepare(query) {
     let values = [];
     const statement = {
@@ -101,4 +102,15 @@ test('attributes store clicks, rejects unbounded source data, and expires source
   DB.sql.exec("INSERT INTO analytics_sources_daily VALUES ('2020-01-01', 'page_view', '/', 'none', 'google', '/', 1)");
   await events({ request: request('events', body), env: { DB } });
   assert.equal(DB.sql.prepare("SELECT count(*) AS n FROM analytics_sources_daily WHERE day='2020-01-01'").get().n, 0);
+});
+
+test('counts sample use by tool and rejects unknown tools or paths', async () => {
+  const DB = database();
+  const body = { event: 'demo_done', path: '/', tool: 'sign', drawing: 'ignored' };
+  for (let i = 0; i < 2; i++) assert.equal((await events({ request: request('events', body), env: { DB } })).status, 200);
+  assert.deepEqual({ ...DB.sql.prepare('SELECT event, path, tool, count FROM demo_daily').get() }, { event: 'demo_done', path: '/', tool: 'sign', count: 2 });
+  assert.equal((await events({ request: request('events', { ...body, tool: 'other' }), env: { DB } })).status, 400);
+  assert.equal((await events({ request: request('events', { ...body, path: '/?x=1' }), env: { DB } })).status, 400);
+  await events({ request: request('events', body, { DNT: '1' }), env: { DB } });
+  assert.equal(DB.sql.prepare('SELECT count FROM demo_daily').get().count, 2);
 });

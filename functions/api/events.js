@@ -1,10 +1,24 @@
 import { readRequest, json, budget, failure } from '../../server/http.js';
 import { analyticsPaths } from '../../server/analytics-paths.js';
 
+const demoEvents = ['demo_start', 'demo_done', 'demo_store_click'];
+const demoTools = ['merge', 'split', 'compress', 'sign'];
+
 export async function onRequest({ request, env }) {
   try {
     const data = await readRequest(request);
     if (request.headers.get('DNT') === '1' || request.headers.get('Sec-GPC') === '1') return json({ ok: true });
+    if (demoEvents.includes(data.event)) {
+      if (!demoTools.includes(data.tool) || !analyticsPaths.includes(data.path)) return json({ error: 'Invalid event.' }, 400);
+      if (!env.DB) return json({ error: 'Analytics unavailable.' }, 503);
+      await budget(env.DB, 'events', 2000);
+      await env.DB.batch([
+        env.DB.prepare(`INSERT INTO demo_daily (day, event, path, tool) VALUES (?, ?, ?, ?)
+          ON CONFLICT(day, event, path, tool) DO UPDATE SET count = count + 1`).bind(new Date().toISOString().slice(0, 10), data.event, data.path, data.tool),
+        env.DB.prepare("DELETE FROM demo_daily WHERE day < date('now', '-730 days')")
+      ]);
+      return json({ ok: true });
+    }
     if (!['page_view', 'download_click'].includes(data.event) || !analyticsPaths.includes(data.path)) {
       return json({ error: 'Invalid event.' }, 400);
     }

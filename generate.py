@@ -26,7 +26,7 @@ UPDATED_LABEL = "22 October 2026"
 # Only list a page here when its content really changed.
 REVISED = "2026-12-22"
 REVISED_LABEL = "22 December 2026"
-REVISED_PAGES = {"guides", "split-pdf", "compress-pdf", "private-pdf-compressor", "compress-pdf-to-size", "is-ilovepdf-safe"}
+REVISED_PAGES = {"", "privacy-policy", "guides", "merge-pdf", "sign-pdf", "split-pdf", "compress-pdf", "private-pdf-compressor", "compress-pdf-to-size", "is-ilovepdf-safe"}
 NEW_PAGES = {"compress-pdf-to-size", "is-ilovepdf-safe"}  # first published on REVISED
 
 # IndexNow keys are public by design: search engines fetch /<key>.txt to confirm
@@ -68,8 +68,8 @@ EN_UI = {
     "nav_features": "Features", "nav_pricing": "Pricing", "nav_guides": "Guides",
     "download_ios": "Download on iPhone", "download_android": "Get it on Google Play",
     "footer_tagline": "Offline PDF tools for iPhone and Android.", "footer_bottom": "PDF processing on your device.",
-    "cta_kicker": "GET THE APP", "cta_title": "Download ProperPDF", "cta_text": "Free on the App Store and Google Play. No account needed.",
-    "updated": "Updated {date}", "date": UPDATED_LABEL, "date_revised": REVISED_LABEL, "proof": "Offline processing · No account required",
+    "get_app": "Get the app", "menu": "Menu", "related_kicker": "More PDF tools", "cta_title": "Download ProperPDF", "cta_text": "Free on the App Store and Google Play. No account needed.",
+    "updated": "Updated {date}", "date": UPDATED_LABEL, "date_revised": REVISED_LABEL,
     "faq_title": "Questions", "full_screenshot": "View full-size screenshot",
     "facts_caption": "{name} in ProperPDF at a glance", "row_ios": "iPhone and iPad", "row_android": "Android",
     "row_offline": "Works offline", "row_offline_v": "Yes", "row_uploads": "Files uploaded", "row_uploads_v": "No, processing happens on the device",
@@ -84,8 +84,46 @@ def download_buttons(context: str = "hero", ui: dict | None = None) -> str:
     ui = ui or EN_UI
     return f'''<div class="download-buttons" data-download-context="{escape(context)}">
   <a class="store-badge ios-badge" href="{IOS_UTM}" target="_blank" rel="noopener noreferrer"><img src="{APPLE_BADGE}" alt="{escape(ui["app_store_alt"])}" width="180" height="60"></a>
-  <a class="store-badge android-badge" href="{ANDROID_UTM}" target="_blank" rel="noopener noreferrer"><img src="{ui["google_badge"]}" alt="{escape(ui["google_play_alt"])}" width="203" height="60"></a>
+  <a class="store-badge android-badge{"" if ui["google_badge"] == GOOGLE_BADGE else " unpadded"}" href="{ANDROID_UTM}" target="_blank" rel="noopener noreferrer"><img src="{ui["google_badge"]}" alt="{escape(ui["google_play_alt"])}" width="203" height="60"></a>
 </div>'''
+
+
+EN_TEXT = json.loads((Path(__file__).parent / "i18n" / "en.json").read_text(encoding="utf-8"))
+EN_DEMO = EN_TEXT["demo"]
+# Guides that open with the matching sample from the homepage.
+DEMO_TOOLS = {"merge-pdf": "merge", "split-pdf": "split", "compress-pdf": "compress", "sign-pdf": "sign"}
+# Real app screens behind "See it in the app". The iPhone compress mockup predates 1.5.1, so both use Android's.
+DEMO_SHOTS = {
+    "ios": {"merge": "ios/merge", "split": "ios/split", "compress": "android/3compress", "sign": "ios/sign"},
+    "android": {"merge": "android/1merge", "split": "android/2split", "compress": "android/3compress", "sign": "android/4sign"},
+}
+
+
+def demo_html(demo: dict, ui: dict | None = None, tool: str | None = None) -> str:
+    """Sample documents to merge, split, compress and sign in the page (public/demo.js). `tool` shows just one."""
+    ui = ui or EN_UI
+    first = tool or "merge"
+    tiers = {"merge": ui["free_wm"], "split": ui["free_wm"], "compress": ui["pro"], "sign": ui["pro"]}
+    picks = "" if tool else '<ul class="jobs">' + "".join(
+        f'<li><button type="button" data-pick="{key}" aria-pressed="{str(key == first).lower()}"><b>{escape(name)}</b><span>{escape(hint)}<i>{escape(tiers[key])}</i></span></button></li>'
+        for key, (name, hint) in demo["jobs"].items()) + "</ul>"
+    sheets = "".join(f'<button type="button" class="sheet-card" aria-label="{escape(title)}. {escape(demo["move"])}"><b>{escape(title)}</b><strong>{escape(big)}</strong><span>{"<br>".join(map(escape, lines))}</span></button>' for title, big, lines in demo["docs"])
+    months = "".join(f'<button type="button" class="month" aria-pressed="false"><b>{escape(month)}</b><span>{escape(demo["statement"])}<br>{escape(demo["page"].format(n=index))}</span></button>' for index, month in enumerate(demo["months"], 1))
+    # The table on /compress-pdf-to-size lists the same measurements.
+    scans = "".join(f'<img {"src" if tool == "compress" and not index else "data-src"}="/assets/demo/scan-{index}.webp" alt="{escape(demo["scan_alt"])}" width="780" height="560">' for index in range(5))
+    lease = demo["lease"]
+    shots = {platform: {key: f"/assets/mockups/{image}-portrait-480.webp" for key, image in images.items()} for platform, images in DEMO_SHOTS.items()}
+    panels = {
+        "merge": f'<div class="sheets">{sheets}</div>',
+        "split": f'<div class="months">{months}</div>',
+        "compress": f'<div class="scan">{scans}</div><div class="quality"><label for="quality">{escape(demo["resolution"])} <output data-level>{escape(demo["original"])}</output></label><input id="quality" data-quality type="range" min="0" max="4" value="0" step="1"><p><strong data-size>{demo["size0"]}</strong><span data-verdict>{escape(demo["verdicts"][0])}</span></p></div>',
+        "sign": f'<div class="lease"><b>{escape(lease[0])}</b><p>{escape(lease[1])}</p><p>{escape(lease[2])}</p><span class="sign-line">{escape(lease[3])}</span><canvas aria-label="{escape(demo["canvas"])}"></canvas></div>',
+    }
+    jobs = "".join(f'<div class="job" data-job="{key}"{"" if key == first else " hidden"}>{html}</div>' for key, html in panels.items())
+    text = json.dumps(demo, ensure_ascii=False).replace("<", "\\u003c")
+    return f'''<section class="stage{" solo" if tool else ""}" aria-label="{escape(demo["label"])}" data-demo="{first}" data-shots="{escape(json.dumps(shots))}">{picks}<div class="desk"><div class="area">{jobs}<img class="phone" alt="" width="480" height="953" hidden></div>
+<div class="desk-bar"><p role="status" data-message>{escape(demo["msg"][first])}</p><div><button type="button" class="ghost" data-alt hidden></button><button type="button" class="solid" data-go>{escape(demo["go"]["split0" if first == "split" else first])}</button></div></div>
+<div class="after" hidden><p data-note></p>{download_buttons("demo", ui)}</div></div></section><script type="application/json" id="demo-text">{text}</script>'''
 
 
 def software_schema() -> dict:
@@ -177,14 +215,17 @@ def page(title: str, description: str, path: str, content: str, extra_schema: li
     path = {"/privacy": "/privacy-policy", "/terms": "/terms-of-service", "/blog": "/guides"}.get(path, path)
     en_path = en_path or (path if ui["lang"] == "en" else None)
     nav = nav or [("/features", ui["nav_features"]), ("/pricing", ui["nav_pricing"]), ("/guides", ui["nav_guides"])]
-    footer = footer or [("/guides", "Guides"), ("/pricing", "Pricing"), ("/support", "Support"), ("/how-offline-works", "How offline works"), ("/changelog", "Changelog"), ("/about", "About"), ("/press", "Press"), ("/privacy-policy", "Privacy policy"), ("/terms-of-service", "Terms")]
+    footer = footer or [
+        ("Product", [("/features", "Features"), ("/pricing", "Pricing"), ("/changelog", "Changelog")]),
+        ("Help", [("/guides", "Guides"), ("/support", "Support"), ("/how-offline-works", "How offline works")]),
+        ("Company", [("/about", "About"), ("/press", "Press"), ("/privacy-policy", "Privacy policy"), ("/terms-of-service", "Terms")])]
     nav_html = "".join(f'<a href="{href}">{escape(label)}</a>' for href, label in nav)
-    footer_html = "".join(f'<a href="{href}">{escape(label)}</a>' for href, label in footer)
+    footer_html = "".join(f'<div>{f"<h2>{escape(heading)}</h2>" if heading else ""}' + "".join(f'<a href="{href}">{escape(label)}</a>' for href, label in links) + "</div>" for heading, links in footer)
     page_title = e_title if full_title else f"{e_title} — ProperPDF"
     og_type = "article" if extra_schema else "website"
     image = share_image(path)
     if path not in {"/privacy-policy", "/terms-of-service"}:
-        OG_PAGES[path.strip("/")] = {"title": title}
+        OG_PAGES[path.strip("/") or "home"] = {"title": title}
     schemas = "".join(schema_script(data) for data in [software_schema()] + (extra_schema or []))
     return f'''<!doctype html>
 <html lang="{ui["lang"]}"><head>
@@ -195,17 +236,19 @@ def page(title: str, description: str, path: str, content: str, extra_schema: li
         <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e_title}"><meta name="twitter:description" content="{e_description}"><meta name="twitter:image" content="{image}">
     {schemas}
   <link rel="canonical" href="{BASE}{path}">{alternates_html(en_path)}<link rel="icon" href="/assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="/styles.css"><title>{page_title}</title>
+  <link rel="preload" href="/assets/fonts/schibsted-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/styles.css?v=2"><title>{page_title}</title>
+  <script>document.documentElement.dataset.platform = /Android/i.test(navigator.userAgent) ? 'android' : /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ? 'ios' : 'desktop';</script>
 </head><body><a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header"><div class="container nav-inner">
-  <a class="brand" href="{ui["home"]}"><img src="/assets/icon.png" alt="" width="38" height="38"><span>ProperPDF</span></a>
-  <nav aria-label="Main navigation">{nav_html}</nav>
-    <a class="nav-cta smart-download" href="{IOS_UTM}" data-ios-href="{IOS_UTM}" data-android-href="{ANDROID_UTM}" data-android-label="{escape(ui["download_android"])}">{escape(ui["download_ios"])} <span aria-hidden="true">↗</span></a>
-</div></header>
+<header class="site-header container">
+  <a class="brand" href="{ui["home"]}"><img src="/assets/icon-96.webp" alt="" width="32" height="32"><span>ProperPDF</span></a>
+  <nav class="wide-nav" aria-label="Main navigation">{nav_html}</nav>
+  <details class="small-nav"><summary>{escape(ui["menu"])}</summary><nav aria-label="Main navigation">{nav_html}</nav></details>
+  <a class="nav-cta smart-download" href="{IOS_UTM}" data-android-href="{ANDROID_UTM}">{escape(ui["get_app"])}</a>
+</header>
 <main id="main">{content}</main>
-<footer class="site-footer"><div class="container footer-main"><div><a class="brand" href="{ui["home"]}"><img src="/assets/icon.png" alt="" width="34" height="34"><span>ProperPDF</span></a><p>{escape(ui["footer_tagline"])}</p></div><div class="footer-links">{footer_html}</div></div><div class="container footer-bottom"><span>© 2026 ProperPDF</span>{language_links(en_path, ui["lang"])}<span>{escape(ui["footer_bottom"])}</span></div></footer>
-<script>(function () {{ var ua = navigator.userAgent; var platform = /Android/i.test(ua) ? 'android' : /iPhone|iPad|iPod/i.test(ua) ? 'ios' : 'desktop'; document.body.dataset.platform = platform; document.querySelectorAll('.smart-download').forEach(function (link) {{ if (platform === 'android') {{ link.href = link.dataset.androidHref; link.innerHTML = link.dataset.androidLabel + ' <span aria-hidden="true">↗</span>'; }} }}); }}());</script>
-<script src="/site-data.js?v=2" defer></script>{scripts}
+<footer class="site-footer container"><div class="footer-brand"><a class="brand" href="{ui["home"]}"><img src="/assets/icon-96.webp" alt="" width="32" height="32"><span>ProperPDF</span></a><p>{escape(ui["footer_tagline"])}</p></div><div class="footer-links">{footer_html}</div><div class="footer-bottom"><span>© 2026 ProperPDF</span>{language_links(en_path, ui["lang"])}</div></footer>
+<a class="dock smart-download" href="{IOS_UTM}" data-android-href="{ANDROID_UTM}" data-android-label="{escape(ui["download_android"])}" inert>{escape(ui["download_ios"])}</a>
+<script src="/site.js?v=1" defer></script><script src="/site-data.js?v=3" defer></script>{scripts}
 </body></html>'''
 
 
@@ -229,7 +272,8 @@ def paragraph(text: str) -> str:
 
 def cta(ui: dict | None = None) -> str:
     ui = ui or EN_UI
-    return f'''<aside class="content-cta"><p class="kicker">{escape(ui["cta_kicker"])}</p><h2>{escape(ui["cta_title"])}</h2><p>{escape(ui["cta_text"])}</p>{download_buttons("landing-page", ui)}</aside>'''
+    qr = "".join(f'<a href="{escape(url)}"><img src="/assets/{image}" alt="" width="104" height="104" loading="lazy"><span>{escape(label)}</span></a>' for url, image, label in ((IOS_UTM, "qr-app-store.png", "App Store"), (ANDROID_UTM, "qr-google-play.png", "Google Play")))
+    return f'''<aside class="content-cta" id="download"><div><h2>{escape(ui["cta_title"])}</h2><p>{escape(ui["cta_text"])}</p>{download_buttons("landing-page", ui)}</div><div class="qr">{qr}</div></aside>'''
 
 
 def tier(value: str, ui: dict, long: bool = False) -> str:
@@ -370,10 +414,10 @@ def mockup_figure(image: str, alt: str, caption: str, ui: dict | None = None) ->
     src = f"/assets/mockups/{small}" if (PUBLIC / "assets" / "mockups" / small).exists() else full
     return f'''<figure class="article-mockup"><a href="{escape(full)}" target="_blank" rel="noopener" aria-label="{escape(ui['full_screenshot'] + ': ' + alt)}"><img src="{escape(src)}" alt="{escape(alt)}" width="480" height="{round(height * 480 / width)}" loading="lazy" decoding="async"></a><figcaption>{escape(caption)} <a href="{escape(full)}" target="_blank" rel="noopener">{escape(ui['full_screenshot'])}</a></figcaption></figure>'''
 
-def article_body(item: dict, ui: dict | None = None, illustration: tuple | None = None) -> str:
+def article_body(item: dict, ui: dict | None = None, illustration: tuple | None = None, demo: dict | None = None) -> str:
     """Answer first, then the facts, numbered steps, supporting sections and FAQ."""
-    blocks = [f'<p class="answer">{escape(item["answer"])}</p>']
     key = item.get("en_slug", item["slug"])
+    blocks = [demo_html(demo or EN_DEMO, ui, DEMO_TOOLS[key])] if key in DEMO_TOOLS else []
     if item.get("tool_table"):
         blocks.append(tools_table(ui))
     elif key in TOOL_BY_SLUG:
@@ -395,15 +439,21 @@ def article_body(item: dict, ui: dict | None = None, illustration: tuple | None 
     return "".join(blocks)
 
 
+CRUMBS = {"PROPERPDF TOOL GUIDE": ("/features", "Features"), "GUIDE": ("/guides", "Guides"), "PROPERPDF GUIDE": ("/guides", "Guides"),
+          "COMPARISON": ("/guides", "Guides"), "ALTERNATIVES": ("/guides", "Guides"), "BEST OF": ("/guides", "Guides")}
+
+
 def hero(kicker: str, item: dict, ui: dict | None = None) -> str:
+    """Page header. Content pages lead with the direct answer; others with their short lead."""
     ui = ui or EN_UI
     date = ui["date_revised"] if item.get("en_slug", item.get("slug")) in REVISED_PAGES else ui["date"]
-    return f'''<div class="content-hero guide-hero"><div class="container"><p class="kicker">{kicker}</p><h1>{escape(item["title"])}</h1><p>{escape(item["lead"])}</p><p class="landing-proof">{escape(ui["proof"])}</p>{download_buttons("tool-header", ui)}<p class="updated">{escape(ui["updated"].format(date=date))}</p></div></div>'''
+    crumb = f'<p class="crumb"><a href="{CRUMBS[kicker][0]}">{CRUMBS[kicker][1]}</a></p>' if kicker in CRUMBS else ""
+    return f'''<div class="content-hero container">{crumb}<h1>{escape(item["title"])}</h1><p class="answer">{escape(item.get("answer", item["lead"]))}</p>{download_buttons("tool-header", ui)}<p class="updated">{escape(ui["updated"].format(date=date))}</p></div>'''
 
 
 def feature_html(item: dict) -> str:
-    related = "".join(f'<a href="/{slug}">{escape(page_lookup[slug]["title"])} <span aria-hidden="true">↗</span></a>' for slug in item["related"])
-    return f'''{hero("PROPERPDF TOOL GUIDE", item)}<div class="container content-layout"><article class="article-body">{article_body(item)}{cta()}</article><aside class="related-links"><p class="kicker">MORE PDF TOOLS</p>{related}<a href="/features">All PDF tools <span aria-hidden="true">↗</span></a><a href="/pricing">Free vs Pro <span aria-hidden="true">↗</span></a><a href="/guides">Read all guides <span aria-hidden="true">↗</span></a></aside></div>'''
+    related = "".join(f'<a href="/{slug}">{escape(page_lookup[slug]["title"])}</a>' for slug in item["related"])
+    return f'''{hero("PROPERPDF TOOL GUIDE", item)}<div class="container content-layout"><article class="article-body">{article_body(item)}{cta()}</article><aside class="related-links"><h2>More PDF tools</h2>{related}<a href="/features">All PDF tools</a><a href="/pricing">Free vs Pro</a><a href="/guides">Read all guides</a></aside></div>'''
 
 
 guides = [
@@ -835,7 +885,7 @@ comparisons = [
 
 
 def comparison_html(item: dict) -> str:
-    blocks = [f'<p class="answer">{escape(item["answer"])}</p>']
+    blocks = []
     if item.get("disclosure"):
         text = item["disclosure"] if isinstance(item["disclosure"], str) else "We make ProperPDF. The other apps are described from their own store listings, pricing and help pages, linked under Sources."
         blocks.append(f'<p class="disclosure">{escape(text)}</p>')
@@ -843,8 +893,8 @@ def comparison_html(item: dict) -> str:
     def data_table(table: tuple) -> str:
         headers, rows = table
         head = "".join(f'<th scope="col">{escape(h)}</th>' for h in headers)
-        body = "".join("<tr>" + f'<th scope="row">{escape(row[0])}</th>' + "".join(f"<td>{escape(cell)}</td>" for cell in row[1:]) + "</tr>" for row in rows)
-        fit = " fit-table" if len(headers) <= 4 else ""  # narrow enough to show whole on a phone
+        body = "".join("<tr>" + f'<th scope="row">{escape(row[0])}</th>' + "".join(f'<td data-label="{escape(label)}">{escape(cell)}</td>' for label, cell in zip(headers[1:], row[1:])) + "</tr>" for row in rows)
+        fit = " fit-table" if len(headers) <= 4 else " stack-table"  # wide tables become one block per row on phones
         return f'<div class="table-wrap"><table class="facts-table compare-table{fit}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
     if item.get("table"):
@@ -852,7 +902,9 @@ def comparison_html(item: dict) -> str:
     sections = list(item["sections"])
     if item.get("steps"):
         sections.insert(0, (item["steps_title"], {"steps": item["steps"]}))
-    shot_index = 0 if item.get("steps") else min(1, len(sections) - 1)
+    # Our screenshot belongs beside our own section, not a competitor's.
+    own = next((i for i, (title, _) in enumerate(sections) if "ProperPDF" in title), 0)
+    shot_index = 0 if item.get("steps") else own
     for index, (title, paragraphs) in enumerate(sections):
         if isinstance(paragraphs, dict) and "table" in paragraphs:
             html = "".join(map(paragraph, paragraphs["before"])) + data_table(paragraphs["table"]) + "".join(map(paragraph, paragraphs["after"]))
@@ -877,13 +929,17 @@ page_lookup["pricing"] = {"title": "ProperPDF pricing: what's free and what's Pr
 
 def guide_html(item: dict) -> str:
     related = item.get("related", ["merge-pdf", "split-pdf", "compress-pdf"])
-    links = "".join(f'<a href="/{slug}">{escape(page_lookup[slug]["title"])} <span aria-hidden="true">↗</span></a>' for slug in related)
-    return f'''{hero("PROPERPDF GUIDE", item)}<div class="container content-layout"><article class="article-body">{article_body(item)}{cta()}</article><aside class="related-links"><p class="kicker">KEEP EXPLORING</p>{links}<a href="/pricing">Free vs Pro <span aria-hidden="true">↗</span></a><a href="/guides">All guides <span aria-hidden="true">↗</span></a></aside></div>'''
+    links = "".join(f'<a href="/{slug}">{escape(page_lookup[slug]["title"])}</a>' for slug in related)
+    return f'''{hero("PROPERPDF GUIDE", item)}<div class="container content-layout"><article class="article-body">{article_body(item)}{cta()}</article><aside class="related-links"><h2>Keep reading</h2>{links}<a href="/pricing">Free vs Pro</a><a href="/guides">All guides</a></aside></div>'''
+
+
+def demo_scripts(content: str) -> str:
+    return '<script src="/demo.js?v=1" defer></script>' if "data-demo=" in content else ""
 
 
 def write(slug: str, title: str, description: str, content: str, extra_schema: list[dict] | None = None) -> None:
     path = f"/{slug}"
-    (PUBLIC / f"{slug}.html").write_text(page(title, description, path, content, extra_schema), encoding="utf-8")
+    (PUBLIC / f"{slug}.html").write_text(page(title, description, path, content, extra_schema, scripts=demo_scripts(content)), encoding="utf-8")
 
 
 pricing_faq = [
@@ -958,7 +1014,7 @@ CHANGELOG = [
 def info_page(slug: str, kicker: str, title: str, description: str, lead: str, body: str, faq: list | None = None) -> None:
     item = {"title": title, "lead": lead}
     faq_block = faq_html(faq) if faq else ""
-    content = f'''{hero(kicker, item)}<div class="container content-layout"><article class="article-body">{body}{faq_block}{cta()}</article><aside class="related-links"><p class="kicker">KEEP EXPLORING</p><a href="/how-offline-works">How offline works <span aria-hidden="true">↗</span></a><a href="/changelog">Changelog <span aria-hidden="true">↗</span></a><a href="/about">About ProperPDF <span aria-hidden="true">↗</span></a><a href="/pricing">Free vs Pro <span aria-hidden="true">↗</span></a></aside></div>'''
+    content = f'''{hero(kicker, item)}<div class="container content-layout"><article class="article-body">{body}{faq_block}{cta()}</article><aside class="related-links"><h2>Keep reading</h2><a href="/how-offline-works">How offline works</a><a href="/changelog">Changelog</a><a href="/about">About ProperPDF</a><a href="/pricing">Free vs Pro</a></aside></div>'''
     write(slug, title, description, content, article_schema(title, description, f"/{slug}", "Guides", faq))
 
 
@@ -1044,8 +1100,8 @@ for item in guides:
     write(item["slug"], item["title"], item["description"], guide_html(item), article_schema(item["title"], item["description"], f"/{item['slug']}", "Guides", item.get("faq")))
 
 for item in comparisons:
-    links = "".join(f'<a href="/{slug}">{escape(page_lookup[slug]["title"])} <span aria-hidden="true">↗</span></a>' for slug in item["related"])
-    content = f'''{hero(item["kicker"], item)}<div class="container content-layout"><article class="article-body">{comparison_html(item)}{cta()}</article><aside class="related-links"><p class="kicker">KEEP EXPLORING</p>{links}<a href="/pricing">Free vs Pro <span aria-hidden="true">↗</span></a><a href="/guides">All guides <span aria-hidden="true">↗</span></a></aside></div>'''
+    links = "".join(f'<a href="/{slug}">{escape(page_lookup[slug]["title"])}</a>' for slug in item["related"])
+    content = f'''{hero(item["kicker"], item)}<div class="container content-layout"><article class="article-body">{comparison_html(item)}{cta()}</article><aside class="related-links"><h2>Keep reading</h2>{links}<a href="/pricing">Free vs Pro</a><a href="/guides">All guides</a></aside></div>'''
     write(item["slug"], item["title"], item["description"], content, article_schema(item["title"], item["description"], f"/{item['slug']}", "Guides", item["faq"]))
 
 # Guides hub: grouped by task as plain lists, so a reader finds the job, not a card wall.
@@ -1068,18 +1124,18 @@ def link_list(slugs_: list[str]) -> str:
 
 groups_html = "".join(f'<section><h2>{escape(name)}</h2>{link_list(slugs_)}</section>' for name, slugs_ in GUIDE_GROUPS)
 hub = f'<div class="container guide-groups">{groups_html}</div>'
-write("features", "PDF tools for iPhone, iPad, and Android", "Every ProperPDF tool, what it does and whether it's free or Pro on iPhone, iPad and Android. All tools work offline.", f'''<div class="content-hero guide-hero"><div class="container"><p class="kicker">THE PROPERPDF TOOLKIT</p><h1>Offline PDF tools for iPhone and Android</h1><p>Merge, split, compress, sign, scan, convert, and organize documents on your phone.</p></div></div><section class="container guide-index"><h2>Free and Pro tools</h2>{tools_table()}<h2>How each tool works</h2>{link_list([item["slug"] for item in features] + ["sign-pdf", "fill-pdf", "lock-pdf", "scan-to-pdf", "image-to-pdf"])}{cta()}</section>''')
-write("guides", "PDF guides and offline tips", "Step-by-step guides to merging, compressing, signing, scanning and converting PDFs on iPhone and Android, plus comparisons of PDF apps.", f'''<div class="content-hero guide-hero"><div class="container"><p class="kicker">GUIDES</p><h1>PDF guides for iPhone and Android</h1><p>How to do each PDF job on your phone, and how ProperPDF compares with other apps.</p></div></div>{hub}''')
-write("blog", "The ProperPDF blog", "Practical advice for private, offline PDF workflows on mobile.", f'''<div class="content-hero guide-hero"><div class="container"><p class="kicker">GUIDES</p><h1>PDF guides for iPhone and Android</h1><p>How to do each PDF job on your phone, and how ProperPDF compares with other apps.</p></div></div>{hub}''')
+write("features", "PDF tools for iPhone, iPad, and Android", "Every ProperPDF tool, what it does and whether it's free or Pro on iPhone, iPad and Android. All tools work offline.", f'''<div class="content-hero container"><div><h1>Offline PDF tools for iPhone and Android</h1><p>Merge, split, compress, sign, scan, convert, and organize documents on your phone.</p></div></div><section class="container guide-index"><h2>Free and Pro tools</h2>{tools_table()}<h2>How each tool works</h2>{link_list([item["slug"] for item in features] + ["sign-pdf", "fill-pdf", "lock-pdf", "scan-to-pdf", "image-to-pdf"])}{cta()}</section>''')
+write("guides", "PDF guides and offline tips", "Step-by-step guides to merging, compressing, signing, scanning and converting PDFs on iPhone and Android, plus comparisons of PDF apps.", f'''<div class="content-hero container"><div><h1>PDF guides for iPhone and Android</h1><p>How to do each PDF job on your phone, and how ProperPDF compares with other apps.</p></div></div>{hub}''')
+write("blog", "The ProperPDF blog", "Practical advice for private, offline PDF workflows on mobile.", f'''<div class="content-hero container"><div><h1>PDF guides for iPhone and Android</h1><p>How to do each PDF job on your phone, and how ProperPDF compares with other apps.</p></div></div>{hub}''')
 
 price_rows = "".join(f'<tr><th scope="row">{escape(plan)}</th><td>{escape(price)}</td></tr>' for plan, price in PRICES)
 pricing_faq_items = "".join(f"<h3>{escape(q)}</h3><p>{escape(a)}</p>" for q, a in pricing_faq)
 write("pricing", "ProperPDF pricing: what's free and what's Pro",
       "ProperPDF is free to download. See which tools are free on iPhone and Android, which need Pro, and Pro prices: weekly, monthly, yearly or lifetime.",
-      f'''<div class="content-hero guide-hero"><div class="container"><p class="kicker">PRICING</p><h1>What's free and what's Pro</h1><p>ProperPDF is free to download. Pro unlocks compress, sign, fill and lock, and removes watermarks.</p>{download_buttons("pricing")}<p class="updated">Updated {UPDATED_LABEL}</p></div></div><div class="container content-layout"><article class="article-body"><p class="answer">ProperPDF is free on the App Store and Google Play, with no ads and no account. Scanning, merging, splitting, organizing pages and converting between PDF and images are free; some free exports carry a ProperPDF watermark. Pro costs $3.99 a month, $19.99 a year or $29.99 once for lifetime access (US prices; lower in many countries), and unlocks compress, sign, fill forms and password protection.</p><section><h2>Tools by platform</h2>{tools_table()}</section><section><h2>Pro plans</h2><table class="facts-table"><tbody>{price_rows}</tbody></table><p>{escape(REGIONAL_NOTE)} Subscriptions renew through your Apple or Google account until you cancel.</p></section><section class="article-faq"><h2>Questions</h2>{pricing_faq_items}</section>{cta()}</article><aside class="related-links"><p class="kicker">KEEP EXPLORING</p><a href="/features">All PDF tools <span aria-hidden="true">↗</span></a><a href="/guides">Guides <span aria-hidden="true">↗</span></a><a href="/support">Support <span aria-hidden="true">↗</span></a></aside></div>''',
+      f'''<div class="content-hero container"><div><h1>What's free and what's Pro</h1><p>ProperPDF is free to download. Pro unlocks compress, sign, fill and lock, and removes watermarks.</p>{download_buttons("pricing")}<p class="updated">Updated {UPDATED_LABEL}</p></div></div><div class="container content-layout"><article class="article-body"><p class="answer">ProperPDF is free on the App Store and Google Play, with no ads and no account. Scanning, merging, splitting, organizing pages and converting between PDF and images are free; some free exports carry a ProperPDF watermark. Pro costs $3.99 a month, $19.99 a year or $29.99 once for lifetime access (US prices; lower in many countries), and unlocks compress, sign, fill forms and password protection.</p><section><h2>Tools by platform</h2>{tools_table()}</section><section><h2>Pro plans</h2><table class="facts-table"><tbody>{price_rows}</tbody></table><p>{escape(REGIONAL_NOTE)} Subscriptions renew through your Apple or Google account until you cancel.</p></section><section class="article-faq"><h2>Questions</h2>{pricing_faq_items}</section>{cta()}</article><aside class="related-links"><h2>Keep reading</h2><a href="/features">All PDF tools</a><a href="/guides">Guides</a><a href="/support">Support</a></aside></div>''',
       [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in pricing_faq]}])
 
-write("support", "Support and contact", "Get help with ProperPDF, including app downloads, purchases, and PDF tools.", f'''<div class="content-hero guide-hero"><div class="container"><p class="kicker">HERE TO HELP</p><h1>ProperPDF support</h1><p>Find the right place to get help with the app.</p>{download_buttons("support")}</div></div><div class="container support-grid"><div><h2>Contact us</h2><p>For a bug, purchase question, or feature request, email the ProperPDF team. Please include your device model, app version, and a short description of what happened.</p><p>Do not send sensitive PDFs unless you choose to share them for troubleshooting.</p><a class="button button-dark" href="mailto:hello@tryproperpdf.app?subject=ProperPDF%20support">hello@tryproperpdf.app <span aria-hidden="true">↗</span></a></div><div><h2>Quick links</h2><div class="support-links"><a href="{IOS_UTM}">ProperPDF on the App Store <span aria-hidden="true">↗</span></a><a href="{ANDROID_UTM}">ProperPDF on Google Play <span aria-hidden="true">↗</span></a><a href="/pricing">Free vs Pro <span aria-hidden="true">↗</span></a><a href="/#faq">Frequently asked questions <span aria-hidden="true">↗</span></a><a href="/guides">PDF guides <span aria-hidden="true">↗</span></a></div></div></div>''')
+write("support", "Support and contact", "Get help with ProperPDF, including app downloads, purchases, and PDF tools.", f'''<div class="content-hero container"><div><h1>ProperPDF support</h1><p>Find the right place to get help with the app.</p>{download_buttons("support")}</div></div><div class="container support-grid"><div><h2>Contact us</h2><p>For a bug, purchase question, or feature request, email the ProperPDF team. Please include your device model, app version, and a short description of what happened.</p><p>Do not send sensitive PDFs unless you choose to share them for troubleshooting.</p><a class="button button-dark" href="mailto:hello@tryproperpdf.app?subject=ProperPDF%20support">hello@tryproperpdf.app</a></div><div><h2>Quick links</h2><div class="support-links"><a href="{IOS_UTM}">ProperPDF on the App Store</a><a href="{ANDROID_UTM}">ProperPDF on Google Play</a><a href="/pricing">Free vs Pro</a><a href="/#faq">Frequently asked questions</a><a href="/guides">PDF guides</a></div></div></div>''')
 
 for slug, title, description, source in [
     ("privacy-policy", "Privacy Policy", "Read the ProperPDF Privacy Policy.", "https://nepali-indie-dev.github.io/properpdf/privacy-policy.html"),
@@ -1088,8 +1144,8 @@ for slug, title, description, source in [
     legal_text = (Path(__file__).parent / "legal-source" / f"{slug}.html").read_text(encoding="utf-8")
     website_notice = ""
     if slug == "privacy-policy":
-        website_notice = '<section id="website-data"><h2>Website data: analytics and development updates</h2><p>The app policy below describes the mobile apps. Separately, this website stores daily counts of page views and app-store link clicks in Cloudflare D1. These counters contain a page path, event type, date, destination store, landing page, and a traffic-source category such as Google, Reddit, or email. We classify referring websites and campaign tags in your browser; we do not save their raw values. Temporary tab storage keeps the source and landing page for up to 30 minutes to attribute subsequent app-store clicks. We do not store visitor IP addresses, user identifiers, cookies, raw query strings, or raw referrer URLs in these analytics tables. The website does not send analytics when your browser signals Do Not Track or Global Privacy Control. Counts older than 730 days are removed when new events are recorded.</p><p>If you opt in to development updates, we store your email address, signup time, signup source, and consent version in Cloudflare D1. Addresses are not verified by an email confirmation at signup. These records are separate from analytics and are used for ProperPDF development updates. To stop updates or request deletion of your address, email <a href="mailto:hello@tryproperpdf.app">hello@tryproperpdf.app</a>. We retain your signup until you request removal. Cloudflare processes website requests to host this site; this notice describes the data our application saves in D1.</p></section>'
-    content = f'''<div class="content-hero guide-hero legal-hero"><div class="container"><p class="kicker">LEGAL INFORMATION</p><h1>{title}</h1><p>This policy applies to ProperPDF on both iOS and Android.</p></div></div><div class="container legal-layout"><div class="legal-copy">{website_notice}{legal_text}</div><p class="legal-source">Questions about this policy? <a href="mailto:hello@tryproperpdf.app">hello@tryproperpdf.app</a></p></div>'''
+        website_notice = '<section id="website-data"><h2>Website data: analytics and development updates</h2><p>The app policy below describes the mobile apps. Separately, this website stores daily counts of page views, app-store link clicks and use of the on-page samples (which sample was started or finished) in Cloudflare D1. Anything you draw or choose in those samples stays in your browser and is not sent to us. These counters contain a page path, event type, date, destination store, landing page, and a traffic-source category such as Google, Reddit, or email. We classify referring websites and campaign tags in your browser; we do not save their raw values. Temporary tab storage keeps the source and landing page for up to 30 minutes to attribute subsequent app-store clicks. We do not store visitor IP addresses, user identifiers, cookies, raw query strings, or raw referrer URLs in these analytics tables. The website does not send analytics when your browser signals Do Not Track or Global Privacy Control. Counts older than 730 days are removed when new events are recorded.</p><p>If you opt in to development updates, we store your email address, signup time, signup source, and consent version in Cloudflare D1. Addresses are not verified by an email confirmation at signup. These records are separate from analytics and are used for ProperPDF development updates. To stop updates or request deletion of your address, email <a href="mailto:hello@tryproperpdf.app">hello@tryproperpdf.app</a>. We retain your signup until you request removal. Cloudflare processes website requests to host this site; this notice describes the data our application saves in D1.</p></section>'
+    content = f'''<div class="content-hero container"><div><h1>{title}</h1><p>This policy applies to ProperPDF on both iOS and Android.</p></div></div><div class="container legal-layout"><div class="legal-copy">{website_notice}{legal_text}</div><p class="legal-source">Questions about this policy? <a href="mailto:hello@tryproperpdf.app">hello@tryproperpdf.app</a></p></div>'''
     write(slug, title, description, content)
     write("privacy" if slug == "privacy-policy" else "terms", title, description, content)
 
@@ -1128,42 +1184,30 @@ def localized_chrome(data: dict) -> dict:
     paths = data["paths"]
     return dict(ui=ui,
                 nav=[(f"{paths['/']}#features", ui["nav_features"]), (paths["/pricing"], ui["nav_pricing"]), ("/guides", ui["nav_guides"])],
-                footer=[(paths["/pricing"], ui["nav_pricing"])] + [(paths[f"/{slug}"], ui["tool_names"].get(TOOL_BY_SLUG[slug][0], TOOL_BY_SLUG[slug][0])) for slug in data["pages"]] + [("/guides", ui["footer_english"])])
+                footer=[("", [(paths["/pricing"], ui["nav_pricing"])] + [(paths[f"/{slug}"], ui["tool_names"].get(TOOL_BY_SLUG[slug][0], TOOL_BY_SLUG[slug][0])) for slug in data["pages"]] + [("/guides", ui["footer_english"])])])
 
 
-def localized_home(data: dict) -> None:
+def home_page(data: dict, chrome: dict) -> None:
+    """One homepage per language, all from i18n/<code>.json "home" and "demo"."""
     ui, home, paths = data["ui"], data["home"], data["paths"]
-    href = lambda en_slug: paths.get(f"/{en_slug}", f"/{en_slug}")
-    shots = {"merge-pdf": "merge", "split-pdf": "split", "compress-pdf": "compress", "fill-pdf": "fill", "lock-pdf": "lock"}
-    tiers = {"merge-pdf": ui["free"], "split-pdf": ui["free"], "compress-pdf": ui["pro"], "fill-pdf": ui["pro"], "lock-pdf": ui["pro"]}
-    tools = "".join(f'''<li><img src="/assets/mockups/ios/{shots[slug]}-portrait-480.webp" alt="" width="480" height="953" loading="lazy" decoding="async"><h3><a href="{href(slug)}">{escape(name)}</a></h3><p>{escape(line)}</p><span class="tool-tier">{escape(tiers[slug])}</span></li>''' for slug, (name, line) in home["tools"].items())
-    facts = "".join(f"<div><dt>{escape(k)}</dt><dd>{escape(v)}</dd></div>" for k, v in home["facts"])
+    air = home["air"]
+    also = ", ".join(f'<a href="{paths.get(f"/{slug}", f"/{slug}")}">{escape(label)}</a>' for slug, label in home["also_items"])
     faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in home["faq"])
-    content = f'''<section class="hero" id="top" aria-labelledby="hero-title"><div class="container hero-grid"><div class="hero-copy">
-<h1 id="hero-title">{escape(home["h1_a"])} <em>{escape(home["h1_em"])}</em></h1><p class="hero-lede">{escape(home["lede"])}</p>
-<div class="hero-actions">{download_buttons("hero", ui)}</div><p class="hero-proof">{escape(home["proof"])}</p></div>
-<div class="hero-visual" id="platform-preview" tabindex="0" role="region" aria-roledescription="carousel" aria-label="ProperPDF" data-active="ios"><div class="preview-stage">
-<div class="preview-panel" data-preview-platform="ios"><div class="hero-screen"><img src="/assets/mockups/ios/home-portrait-660.webp" alt="ProperPDF iPhone" width="660" height="1310" fetchpriority="high"></div><div class="hero-qr-pair"><a class="hero-qr" href="{IOS_UTM}"><img src="/assets/qr-app-store.png" alt="" width="132" height="132" loading="lazy"><div><strong>iPhone &amp; iPad</strong><span>App Store</span></div></a></div></div>
-<div class="preview-panel" data-preview-platform="android" inert aria-hidden="true"><div class="hero-screen"><img data-src="/assets/mockups/android/8home1-portrait-660.webp" alt="ProperPDF Android" width="660" height="1251" decoding="async"></div><div class="hero-qr-pair"><a class="hero-qr" href="{ANDROID_UTM}"><img src="/assets/qr-google-play.png" alt="" width="132" height="132" loading="lazy"><div><strong>Android</strong><span>Google Play</span></div></a></div></div>
-</div></div></div></section>
-<section class="home-tools" id="features" aria-labelledby="features-title"><div class="container"><h2 id="features-title">{escape(home["tools_title"])}</h2><ul class="home-tool-row">{tools}</ul><p class="home-tools-more">{escape(home["tools_more"])}</p></div></section>
-<section class="demo-section" aria-labelledby="demo-title"><div class="container demo-grid"><div><h2 id="demo-title">{escape(home["demo_title"])}</h2><p>{escape(home["demo_text"])}</p><p><a class="text-link" href="{href("sign-pdf")}">{escape(home["demo_link"])}</a></p></div>
-<div class="demo-player" data-video-player><video id="signing-demo" class="demo-video" width="900" height="1948" preload="none" controls muted playsinline poster="/assets/sign-pdf-demo-poster-660.jpg" aria-labelledby="demo-title"><source src="/assets/sign-pdf-demo.mp4" type="video/mp4"></video>
-<button class="video-start" type="button" aria-label="Play" aria-controls="signing-demo" hidden><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span></button><div class="video-controls" role="group" hidden><input class="video-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Seek" disabled><div class="video-toolbar"><button type="button" data-video-play aria-label="Play" aria-controls="signing-demo"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span></button><span class="video-time">0:00 / 0:33</span><button type="button" data-video-mute aria-label="Unmute"><span class="material-symbols-outlined" aria-hidden="true">volume_off</span></button><button type="button" data-video-fullscreen aria-label="Fullscreen"><span class="material-symbols-outlined" aria-hidden="true">fullscreen</span></button></div></div><p class="video-status" role="status" hidden></p></div></div></section>
-<section class="home-offline" id="privacy" aria-labelledby="privacy-title"><div class="container home-offline-grid"><div><h2 id="privacy-title">{escape(home["offline_title"])}</h2><p>{escape(home["offline_p1"])}</p><p>{escape(home["offline_p2"])}</p></div><dl class="home-facts">{facts}</dl></div></section>
-<section class="home-pricing" id="pricing" aria-labelledby="pricing-title"><div class="container"><h2 id="pricing-title">{escape(home["pricing_title"])}</h2><div class="home-pricing-grid">
-<div><h3>{escape(home["free_h"])}</h3><p class="home-price">$0</p><p>{escape(home["free_text"])}</p></div>
-<div><h3>{escape(home["pro_h"])}</h3><p class="home-price">$29.99 <span>{escape(home["pro_price_suffix"])}</span></p><p>{escape(home["pro_text"])}</p></div></div>
-<p class="home-pricing-note">{escape(home["pricing_note"])} <a href="{paths["/pricing"]}">{escape(home["pricing_link"])}</a></p></div></section>
-<section class="section faq" id="faq" aria-labelledby="faq-title"><div class="container faq-grid"><div><h2 id="faq-title">{escape(ui["faq_title"])}</h2></div><div class="faq-list">{faq}</div></div></section>
-<section class="download-section" id="download" aria-labelledby="download-title"><div class="container download-inner"><div><h2 id="download-title">{escape(home["download_title_a"])}<br><em>{escape(home["download_title_em"])}</em></h2><p>{escape(home["download_text"])}</p></div><div class="download-actions">{download_buttons("footer", ui)}</div></div></section>'''
-    icons = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=fullscreen,fullscreen_exit,pause,play_arrow,volume_off,volume_up&amp;display=swap">'
+    quote = ""
+    if "quote" in home:
+        quote = f'''<figure class="quote container"><blockquote>{escape(home["quote"][0])}</blockquote><figcaption><a href="https://apps.apple.com/us/app/offline-pdf-editor-properpdf/id6760956540?see-all=reviews&amp;platform=iphone">{escape(home["quote"][1])}</a></figcaption></figure>'''
+    air_data = " ".join(f'data-{name}="{escape(air[key])}"' for name, key in (("on", "on"), ("off", "off"), ("on-title", "on_h"), ("on-text", "on_p"), ("off-title", "off_h"), ("off-text", "off_p")))
+    content = f'''<section class="home-top container"><h1>{escape(home["h1"])}</h1><div><p class="lede">{escape(home["lede"])}</p>{download_buttons("hero", ui)}<p class="fine">{escape(home["proof"])}</p></div></section>
+<div id="features">{demo_html(data["demo"], ui)}</div>
+<p class="also container">{escape(home["also"])} {also}</p>
+<section class="air container" data-air {air_data}><div><h2 data-air-title>{escape(air["on_h"])}</h2><p data-air-text>{escape(air["on_p"])}</p><p><a class="text-link" href="/how-offline-works">{escape(air["link"])}</a></p></div><p class="air-status" role="status"><span>{escape(air["label"])}</span><strong data-air-status>{escape(air["on"])}</strong></p></section>
+<section class="home-pricing container" id="pricing"><h2>{escape(home["pricing_title"])}</h2><div class="plans"><div><h3>{escape(home["free_h"])}</h3><p class="price">$0</p><p>{escape(home["free_text"])}</p></div><div><h3>{escape(home["pro_h"])}</h3><p class="price">$29.99 <span>{escape(home["pro_price_suffix"])}</span></p><p>{escape(home["pro_text"])}</p></div></div><p class="fine">{escape(home["pricing_note"])} <a href="{paths["/pricing"]}">{escape(home["pricing_link"])}</a></p></section>
+{quote}<section class="faq container" id="faq"><h2>{escape(ui["faq_title"])}</h2><div>{faq}</div></section>
+<div class="container">{cta(ui)}</div>'''
     faq_schema = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in home["faq"]]}
-    html = page(home["title"], home["description"], paths["/"], content, None, en_path="/", full_title=True,
-                scripts=icons + '<script src="/preview.js?v=4" defer></script><script src="/video-player.js?v=1" defer></script>', **localized_chrome(data))
-    out = PUBLIC / data["code"]
-    out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(html.replace('<link rel="stylesheet" href="/styles.css">', '<link rel="stylesheet" href="/styles.css">' + schema_script(faq_schema)), encoding="utf-8")
+    html = page(home["title"], home["description"], paths["/"], content, None, en_path="/", full_title=True, scripts=demo_scripts(content), **chrome)
+    (PUBLIC / data["code"]).mkdir(exist_ok=True)
+    (PUBLIC / data["code"] / "index.html").write_text(html.replace("<title>", schema_script(faq_schema) + "<title>", 1), encoding="utf-8")
 
 
 def localized_pricing(data: dict) -> None:
@@ -1172,7 +1216,7 @@ def localized_pricing(data: dict) -> None:
     links.update({slug: f"/{slug}" for slug in TOOL_BY_SLUG if slug not in links})
     rows = "".join(f'<tr><th scope="row">{escape(plan)}</th><td>{escape(price)}</td></tr>' for plan, price in pr["plans"])
     item = {"title": pr["h1"], "lead": pr["lead"]}
-    content = f'''{hero(ui["nav_pricing"].upper(), item, ui)}<div class="container content-layout"><article class="article-body"><p class="answer">{escape(pr["answer"])}</p><section><h2>{escape(pr["tools_heading"])}</h2>{tools_table(ui, links)}</section><section><h2>{escape(pr["plans_heading"])}</h2><table class="facts-table"><tbody>{rows}</tbody></table><p>{escape(pr["regional_note"])} {escape(pr["renew_note"])}</p></section>{faq_html(pr["faq"], ui)}{cta(ui)}</article><aside class="related-links"><p class="kicker">{escape(ui["related_kicker"])}</p>''' + "".join(f'<a href="{paths[f"/{slug}"]}">{escape(page["title"])} <span aria-hidden="true">↗</span></a>' for slug, page in data["pages"].items()) + "</aside></div>"
+    content = f'''{hero(ui["nav_pricing"].upper(), item, ui)}<div class="container content-layout"><article class="article-body"><p class="answer">{escape(pr["answer"])}</p><section><h2>{escape(pr["tools_heading"])}</h2>{tools_table(ui, links)}</section><section><h2>{escape(pr["plans_heading"])}</h2><table class="facts-table"><tbody>{rows}</tbody></table><p>{escape(pr["regional_note"])} {escape(pr["renew_note"])}</p></section>{faq_html(pr["faq"], ui)}{cta(ui)}</article><aside class="related-links"><h2>{escape(ui["related_kicker"])}</h2>''' + "".join(f'<a href="{paths[f"/{slug}"]}">{escape(page["title"])}</a>' for slug, page in data["pages"].items()) + "</aside></div>"
     schema = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in pr["faq"]]}]
     path = paths["/pricing"]
     (PUBLIC / f"{path.strip('/')}.html").write_text(page(pr["title"], pr["description"], path, content, schema, en_path="/pricing", **localized_chrome(data)), encoding="utf-8")
@@ -1184,27 +1228,19 @@ def localized_guides(data: dict) -> None:
         item = {**item, "en_slug": en_slug, "sections": [tuple(section) for section in item["sections"]], "faq": [tuple(qa) for qa in item["faq"]]}
         index, image, *_ = article_mockups[en_slug]
         illustration = (index, image, item["mockup_alt"], item["mockup_caption"])
-        others = "".join(f'<a href="{paths[f"/{slug}"]}">{escape(other["title"])} <span aria-hidden="true">↗</span></a>' for slug, other in data["pages"].items() if slug != en_slug)
-        content = f'''{hero(ui["kicker_tool"], item, ui)}<div class="container content-layout"><article class="article-body">{article_body(item, ui, illustration)}{cta(ui)}</article><aside class="related-links"><p class="kicker">{escape(ui["related_kicker"])}</p>{others}<a href="{paths["/pricing"]}">{escape(ui["free_vs_pro"])} <span aria-hidden="true">↗</span></a><a href="/features">{escape(ui["all_tools_en"])} <span aria-hidden="true">↗</span></a></aside></div>'''
+        others = "".join(f'<a href="{paths[f"/{slug}"]}">{escape(other["title"])}</a>' for slug, other in data["pages"].items() if slug != en_slug)
+        content = f'''{hero("", item, ui)}<div class="container content-layout"><article class="article-body">{article_body(item, ui, illustration, data["demo"])}{cta(ui)}</article><aside class="related-links"><h2>{escape(ui["related_kicker"])}</h2>{others}<a href="{paths["/pricing"]}">{escape(ui["free_vs_pro"])}</a><a href="/features">{escape(ui["all_tools_en"])}</a></aside></div>'''
         path = paths[f"/{en_slug}"]
-        (PUBLIC / f"{path.strip('/')}.html").write_text(page(item["title"], item["description"], path, content, article_schema(item["title"], item["description"], path, ui["nav_guides"], item["faq"]), en_path=f"/{en_slug}", **localized_chrome(data)), encoding="utf-8")
+        (PUBLIC / f"{path.strip('/')}.html").write_text(page(item["title"], item["description"], path, content, article_schema(item["title"], item["description"], path, ui["nav_guides"], item["faq"]), en_path=f"/{en_slug}", scripts=demo_scripts(content), **localized_chrome(data)), encoding="utf-8")
 
 
 for data in LOCALE_DATA.values():
     (PUBLIC / data["code"]).mkdir(exist_ok=True)
-    localized_home(data)
+    home_page(data, localized_chrome(data))
     localized_pricing(data)
     localized_guides(data)
 
-# The hand-written homepage gets its hreflang links and language switcher between markers.
-index_path = PUBLIC / "index.html"
-index_html = index_path.read_text(encoding="utf-8")
-for marker, html in (("alternates", alternates_html("/")), ("languages", language_links("/", "en"))):
-    start, end = f"<!-- i18n:{marker} -->", f"<!-- /i18n:{marker} -->"
-    if start in index_html:
-        head, rest = index_html.split(start, 1)
-        index_html = head + start + html + end + rest.split(end, 1)[1]
-index_path.write_text(index_html, encoding="utf-8")
+home_page({"ui": EN_UI, "home": EN_TEXT["home"], "demo": EN_DEMO, "code": "", "paths": {"/": "/", "/pricing": "/pricing"}}, {})
 
 paths = ["/", "/features", "/guides", "/pricing", "/how-offline-works", "/changelog", "/about", "/press", "/support", "/privacy-policy", "/terms-of-service"] + [f"/{item['slug']}" for item in features + guides + comparisons]
 paths += [path for data in LOCALE_DATA.values() for path in data["paths"].values()]

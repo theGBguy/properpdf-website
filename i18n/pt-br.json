@@ -9,16 +9,13 @@
   "footer_tagline": "Ferramentas de PDF offline para iPhone e Android.",
   "footer_bottom": "O PDF é processado no seu dispositivo.",
   "footer_english": "Mais guias (em inglês)",
-  "cta_kicker": "BAIXE O APP",
   "cta_title": "Baixe o ProperPDF",
   "cta_text": "Grátis na App Store e no Google Play. Sem precisar de conta.",
   "updated": "Atualizado em {date}",
   "date": "22 de outubro de 2026",
   "date_revised": "22 de dezembro de 2026",
-  "proof": "Processamento offline · Sem conta",
-  "kicker_tool": "GUIA PROPERPDF",
   "faq_title": "Perguntas",
-  "related_kicker": "MAIS FERRAMENTAS DE PDF",
+  "related_kicker": "Mais ferramentas de PDF",
   "all_tools_en": "Todas as ferramentas (em inglês)",
   "free_vs_pro": "Grátis x Pro",
   "full_screenshot": "Ver captura de tela em tamanho real",
@@ -55,67 +52,49 @@
    "Fill PDF forms": "Preencher formulários PDF",
    "Lock and unlock PDF (password)": "Bloquear e desbloquear PDF (senha)",
    "AI chat and summary (on-device)": "Chat e resumo com IA (no dispositivo)"
-  }
+  },
+  "get_app": "Baixar app",
+  "menu": "Menu"
  },
  "home": {
-  "title": "ProperPDF: ferramentas de PDF que nunca enviam seus arquivos",
-  "description": "O ProperPDF junta, divide, comprime, assina e digitaliza PDF no iPhone ou no Android. Os arquivos não saem do aparelho, funciona offline e não pede conta.",
-  "h1_a": "Ferramentas de PDF que nunca enviam",
-  "h1_em": "seus arquivos.",
-  "lede": "Junte, divida, comprima, assine e digitalize PDF no iPhone ou no Android. Tudo acontece no próprio aparelho, então funciona offline e você não precisa de conta.",
-  "proof": "Download grátis · Sem anúncios · Sem conta",
-  "tools_title": "Os trabalhos de PDF do dia a dia, direto no celular.",
-  "tools": {
-   "merge-pdf": [
-    "Mesclar",
-    "Escolha os arquivos, arraste até a ordem certa e salve um só PDF."
-   ],
-   "split-pdf": [
-    "Dividir",
-    "Extraia um intervalo de páginas ou crie um arquivo novo a cada tantas páginas."
-   ],
-   "compress-pdf": [
-    "Comprimir",
-    "Veja o tamanho estimado antes de salvar uma cópia menor."
-   ],
-   "fill-pdf": [
-    "Preencher formulários",
-    "Digite nos campos do formulário e marque as caixas de seleção."
-   ],
-   "lock-pdf": [
-    "Bloquear",
-    "Coloque uma senha antes de enviar algo privado."
-   ]
-  },
-  "tools_more": "Também no app: digitalizar para PDF, assinar, organizar páginas, imagens para PDF, PDF para imagens, editar metadados e um chat com IA no dispositivo.",
-  "demo_title": "Assine um PDF em meio minuto.",
-  "demo_text": "Desenhe sua assinatura uma vez, posicione e salve. Este é o app de verdade num iPhone, do começo ao fim.",
-  "demo_link": "Como funciona a assinatura",
-  "offline_title": "Seus arquivos ficam no seu celular.",
-  "offline_p1": "Ferramentas de PDF online precisam enviar o arquivo antes de trabalhar nele. O ProperPDF faz o mesmo no próprio aparelho, o que importa para declarações de imposto, contratos, documentos de identidade e laudos médicos.",
-  "offline_p2": "Não acredite só na nossa palavra: ative o modo avião e junte um PDF.",
-  "facts": [
+  "title": "ProperPDF: app de PDF offline para iPhone e Android",
+  "h1": "Ferramentas de PDF para iPhone e Android que nunca enviam seus arquivos",
+  "lede": "Teste quatro delas abaixo com nossas páginas de exemplo. Depois baixe o app e use com seus PDFs, até no modo avião.",
+  "proof": "Grátis para baixar. Sem anúncios, sem conta.",
+  "also": "Também no app:",
+  "also_items": [
    [
-    "Onde os arquivos são processados",
-    "No seu celular ou tablet"
+    "scan-to-pdf",
+    "digitalizar com a câmera"
    ],
    [
-    "Envios",
-    "Nenhum"
+    "fill-pdf",
+    "preencher formulários"
    ],
    [
-    "Internet",
-    "Não é necessária (o chat com IA baixa o modelo uma vez)"
+    "lock-pdf",
+    "bloquear com senha"
    ],
    [
-    "Conta",
-    "Nenhuma"
+    "image-to-pdf",
+    "fotos para PDF"
    ],
    [
-    "Anúncios",
-    "Nenhum"
+    "pdf-to-image",
+    "PDF para imagens"
    ]
   ],
+  "air": {
+   "on_h": "Desligue a internet",
+   "on_p": "Pode ativar o modo avião. Esta página vai perceber, e os exemplos acima vão continuar funcionando. As ferramentas de PDF do ProperPDF também funcionam offline, porque seus arquivos não são enviados para lugar nenhum.",
+   "off_h": "Viu? Continua funcionando",
+   "off_p": "Você está offline e os exemplos acima ainda funcionam. As ferramentas de PDF do ProperPDF fazem o mesmo com seus arquivos.",
+   "label": "Seu aparelho está",
+   "on": "online",
+   "off": "offline",
+   "link": "Para que o app usa a internet (em inglês)"
+  },
+  "description": "O ProperPDF junta, divide, comprime, assina e digitaliza PDF no iPhone ou no Android. Os arquivos não saem do aparelho, funciona offline e não pede conta.",
   "pricing_title": "Grátis para começar. Pague uma vez se precisar de mais.",
   "free_h": "Grátis",
   "free_text": "Digitalizar, mesclar, dividir, organizar páginas, imagens para PDF, PDF para imagens e a biblioteca de documentos. Mesclar e dividir adicionam uma marca d'água do ProperPDF; no Android, a maioria das ferramentas grátis adiciona.",
@@ -141,10 +120,121 @@
     "Em quais aparelhos funciona?",
     "iPhone e iPad com iOS 17 ou posterior, e celulares e tablets Android com Android 8.0 ou posterior."
    ]
+  ]
+ },
+ "demo": {
+  "label": "Teste as ferramentas",
+  "jobs": {
+   "merge": [
+    "Mesclar",
+    "Arraste as páginas até a ordem que quiser."
+   ],
+   "split": [
+    "Dividir",
+    "Envie um mês, não o extrato inteiro."
+   ],
+   "compress": [
+    "Comprimir",
+    "Reduza uma digitalização e veja as letras miúdas."
+   ],
+   "sign": [
+    "Assinar",
+    "Assine o contrato com o dedo ou o mouse."
+   ]
+  },
+  "msg": {
+   "merge": "Arraste uma página para mudar a ordem.",
+   "split": "Toque nos meses que quer enviar.",
+   "compress": "Mova o controle e leia as letras miúdas.",
+   "sign": "Desenhe sua assinatura na linha."
+  },
+  "go": {
+   "merge": "Mesclar 3 arquivos",
+   "split0": "Salvar páginas",
+   "split1": "Salvar 1 página",
+   "split": "Salvar {n} páginas",
+   "compress": "Salvar cópia menor",
+   "sign": "Salvar cópia assinada"
+  },
+  "done": {
+   "merge": "Um PDF, 3 páginas, na sua ordem.",
+   "split1": "Novo PDF com 1 página. O extrato não muda.",
+   "split": "Novo PDF com {n} páginas. O extrato não muda.",
+   "compress": "Salvo. 1,3 MB agora são {size}.",
+   "sign": "Assinado, sem imprimir nenhuma página."
+  },
+  "after": {
+   "merge": "Isso foi Mesclar. No app, escolha quantos PDFs seus precisar.",
+   "split": "Isso foi Dividir. O app faz isso com seus documentos e mantém o original.",
+   "compress": "São resultados reais do compressor do app para Android. O app mostra uma estimativa antes de salvar.",
+   "sign": "Isso foi Assinar. No app, desenhe uma vez e coloque em qualquer página."
+  },
+  "free_note": "Grátis, com uma marca d'água que o Pro remove.",
+  "pro_note": "Faz parte do Pro.",
+  "see": "Ver no app",
+  "back": "Voltar ao exemplo",
+  "again": "Começar de novo",
+  "clear": "Limpar",
+  "sample": "Usar uma assinatura de exemplo",
+  "docs": [
+   [
+    "Cartão de embarque",
+    "KTM a PKR",
+    [
+     "Assento 14A",
+     "Portão 3",
+     "Embarque 09:40"
+    ]
+   ],
+   [
+    "Reserva de hotel",
+    "3 noites",
+    [
+     "Lakeside, Pokhara",
+     "Check-in 14:00",
+     "Quarto para dois"
+    ]
+   ],
+   [
+    "Seguro viagem",
+    "Apólice",
+    [
+     "Começa na sexta",
+     "Dois viajantes",
+     "Saúde e bagagem"
+    ]
+   ]
   ],
-  "download_title_a": "Mantenha seus PDFs",
-  "download_title_em": "no seu aparelho.",
-  "download_text": "ProperPDF para iPhone, iPad e Android."
+  "move": "Use as setas para a esquerda e a direita para mover.",
+  "months": [
+   "Janeiro",
+   "Fevereiro",
+   "Março",
+   "Abril",
+   "Maio",
+   "Junho"
+  ],
+  "statement": "Extrato",
+  "page": "Página {n}",
+  "resolution": "Resolução da imagem",
+  "original": "Original",
+  "verdicts": [
+   "Nítida",
+   "Nítida",
+   "Clara",
+   "Áspera, mas legível",
+   "Ilegível"
+  ],
+  "size0": "1,3 MB",
+  "lease": [
+   "Contrato de aluguel",
+   "O inquilino aluga o apartamento da Rua do Lago, 12 por doze meses, a partir de primeiro de março.",
+   "O aluguel vence no primeiro dia de cada mês. Qualquer uma das partes pode encerrar o contrato com sessenta dias de aviso.",
+   "Assinatura do inquilino"
+  ],
+  "canvas": "Área de assinatura. Desenhe aqui ou use o botão de assinatura de exemplo.",
+  "shot": "Tela {name} no ProperPDF",
+  "scan_alt": "Formulário digitalizado na qualidade escolhida"
  },
  "pricing": {
   "slug": "precos",

@@ -6,7 +6,7 @@ Static pages generated with Python's standard library, hosted on Cloudflare Work
 
 Run `npm install` and `npm run dev`. This builds the pages, applies local D1 migrations, and starts Wrangler Workers at `http://localhost:8788`. Local signups and analytics stay in `.wrangler/state`; they do not reach the production database. A plain Python static server can display pages but cannot serve the `/api/` endpoints.
 
-After changing the Worker configuration, restart any older development process so it loads the new entry point and bindings. `npm test` runs the database/API and carousel regression tests (Node 22.13+ required). `npm run check:deploy` checks generated assets and performs a Worker deployment dry run. `npm run check:worker` (also available as `check:functions`) bundles the Worker without publishing.
+After changing the Worker configuration, restart any older development process so it loads the new entry point and bindings. `npm test` runs the database/API regression tests (Node 22.13+ required). `npm run check:deploy` checks generated assets and performs a Worker deployment dry run. `npm run check:worker` (also available as `check:functions`) bundles the Worker without publishing.
 
 ## Cloudflare setup and publishing
 
@@ -31,6 +31,7 @@ Migrations are additive and tracked by D1. Run `npm run db:migrate:remote` befor
 
 - `analytics_daily`: UTC date, event (`page_view` or `download_click`), canonical page path, destination store, count. No visitor IDs, IP addresses, cookies, query strings, referrers, or raw user agents. Counts are browser-reported events, not unique visitors or verified installs. QR scans and blocked JavaScript are not counted. The client respects Do Not Track and Global Privacy Control; the server also respects those headers. Counters older than 730 days are deleted as new events arrive.
 - `analytics_sources_daily`: daily event counts grouped by source category and canonical landing page, alongside the existing totals. Only fixed categories are accepted; raw referrer URLs and campaign values are never sent. Tab storage retains attribution for 30 minutes without a visitor ID. Same-tab internal navigation preserves it; a new external referral or campaign replaces it. Uses the same privacy signals and 730-day retention as totals.
+- `demo_daily`: daily counts of on-page samples started, finished, and followed by a store click, by page and tool. Nothing a visitor draws or picks is sent. Same privacy signals and retention.
 - `development_subscribers`: unique normalized email, signup timestamp, consent version, source, and an `email_verified` flag (initially 0). Duplicate submissions do not expose list membership or modify the original consent record. Explicit opt-in is required.
 - `api_limits`: short-lived global per-minute request counts, with no visitor identifier. Limits are 30 signup submissions and 2,000 analytics submissions per minute across the site; excess requests receive HTTP 429. A hidden form field filters basic bots. This is a basic abuse guard, not a guarantee that submitted addresses belong to the visitor.
 
@@ -50,7 +51,7 @@ D1 saves requests; it does not send campaigns or verify email ownership. Before 
 
 ## Content
 
-The homepage is maintained in `public/index.html`. Edit the `features`, `guides`, `comparisons` and `article_mockups` lists in `generate.py` for content pages. The generator writes the articles, `/pricing`, `llms.txt`, route aliases, sitemap (with `<lastmod>`), security headers, the IndexNow key file and the analytics path allowlist. `public/site-data.js` handles signups and site events on all canonical pages.
+Every homepage comes from `home_page()` in `generate.py`, with its text in `i18n/<code>.json` (`home` and `demo`; English is `i18n/en.json`). The "Try the tools" samples are `demo_html()` plus `public/demo.js`; they work on made-up documents and never read or send a file. The four guides in `DEMO_TOOLS` show the matching sample. `public/site.js` handles store links, the phone download bar and the offline notice. Edit the `features`, `guides`, `comparisons` and `article_mockups` lists in `generate.py` for content pages. The generator writes the articles, `/pricing`, `llms.txt`, route aliases, sitemap (with `<lastmod>`), security headers, the IndexNow key file and the analytics path allowlist. `public/site-data.js` handles signups and site events on all canonical pages.
 
 Product facts (which tools are Free or Pro per platform, watermarks, prices, OS requirements) live once in the `TOOLS`, `PRICES` and `REQUIREMENTS` constants; pages, the pricing table and `llms.txt` all read from them. When the apps change a paywall or price, update those constants and bump `UPDATED`/`UPDATED_LABEL`.
 

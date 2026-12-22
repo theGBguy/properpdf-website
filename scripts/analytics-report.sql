@@ -28,3 +28,13 @@ FROM analytics_daily
 WHERE day >= date('now', '-29 days')
 GROUP BY path
 ORDER BY store_clicks DESC, page_views DESC;
+
+-- On-page samples: how many were started, finished, and followed by a store click.
+SELECT path, tool,
+  SUM(CASE WHEN event = 'demo_start' THEN count ELSE 0 END) AS started,
+  SUM(CASE WHEN event = 'demo_done' THEN count ELSE 0 END) AS finished,
+  SUM(CASE WHEN event = 'demo_store_click' THEN count ELSE 0 END) AS store_clicks_after
+FROM demo_daily
+WHERE day >= date('now', '-29 days')
+GROUP BY path, tool
+ORDER BY started DESC;

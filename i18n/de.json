@@ -9,16 +9,13 @@
   "footer_tagline": "Offline-PDF-Tools für iPhone und Android.",
   "footer_bottom": "PDFs werden auf deinem Gerät verarbeitet.",
   "footer_english": "Weitere Anleitungen (auf Englisch)",
-  "cta_kicker": "ZUR APP",
   "cta_title": "ProperPDF laden",
   "cta_text": "Kostenlos im App Store und bei Google Play. Kein Konto nötig.",
   "updated": "Aktualisiert am {date}",
   "date": "22. Oktober 2026",
   "date_revised": "22. Dezember 2026",
-  "proof": "Offline verarbeitet · Kein Konto nötig",
-  "kicker_tool": "PROPERPDF-ANLEITUNG",
   "faq_title": "Fragen",
-  "related_kicker": "WEITERE PDF-TOOLS",
+  "related_kicker": "Weitere PDF-Tools",
   "all_tools_en": "Alle Tools (auf Englisch)",
   "free_vs_pro": "Kostenlos vs. Pro",
   "full_screenshot": "Screenshot in voller Größe ansehen",
@@ -55,67 +52,49 @@
    "Fill PDF forms": "Formulare ausfüllen",
    "Lock and unlock PDF (password)": "PDF sperren/entsperren (Passwort)",
    "AI chat and summary (on-device)": "KI-Chat und Zusammenfassung (auf dem Gerät)"
-  }
+  },
+  "get_app": "App laden",
+  "menu": "Menü"
  },
  "home": {
-  "title": "ProperPDF: PDF-Tools, die deine Dateien nie hochladen",
-  "description": "ProperPDF führt PDFs zusammen, teilt, komprimiert, unterschreibt und scannt sie auf iPhone oder Android. Offline, ohne Upload und ohne Konto.",
-  "h1_a": "PDF-Tools, die",
-  "h1_em": "nichts hochladen.",
-  "lede": "PDFs zusammenführen, teilen, komprimieren, unterschreiben und scannen, direkt auf deinem iPhone oder Android-Handy. Alles läuft auf dem Gerät, deshalb funktioniert es offline und du brauchst kein Konto.",
-  "proof": "Kostenlos laden · Keine Werbung · Kein Konto",
-  "tools_title": "Die täglichen PDF-Aufgaben, direkt auf dem Handy.",
-  "tools": {
-   "merge-pdf": [
-    "Zusammenführen",
-    "Dateien auswählen, in die richtige Reihenfolge ziehen, als ein PDF speichern."
-   ],
-   "split-pdf": [
-    "Teilen",
-    "Einen Seitenbereich herauslösen oder alle paar Seiten eine neue Datei anlegen."
-   ],
-   "compress-pdf": [
-    "Komprimieren",
-    "Die geschätzte Größe sehen, bevor du eine kleinere Kopie speicherst."
-   ],
-   "fill-pdf": [
-    "Formulare ausfüllen",
-    "In Formularfelder tippen und Kästchen ankreuzen."
-   ],
-   "lock-pdf": [
-    "Sperren",
-    "Ein Passwort setzen, bevor du etwas Privates verschickst."
-   ]
-  },
-  "tools_more": "Außerdem in der App: Dokumente scannen, unterschreiben, Seiten organisieren, Bilder zu PDF, PDF zu Bildern, Metadaten bearbeiten und ein KI-Chat auf dem Gerät.",
-  "demo_title": "Ein PDF in einer halben Minute unterschreiben.",
-  "demo_text": "Zeichne deine Unterschrift einmal, platziere sie, speichere. Das ist die echte App auf einem iPhone, von Anfang bis Ende.",
-  "demo_link": "So funktioniert das Unterschreiben",
-  "offline_title": "Deine Dateien bleiben auf deinem Handy.",
-  "offline_p1": "Online-PDF-Tools müssen deine Datei erst hochladen, bevor sie damit arbeiten können. ProperPDF erledigt dieselben Aufgaben auf dem Gerät. Das zählt bei Steuerformularen, Verträgen, Ausweisen und Arztbriefen.",
-  "offline_p2": "Glaub es nicht einfach so: Schalte den Flugmodus ein und führe ein PDF zusammen.",
-  "facts": [
+  "title": "ProperPDF: Offline-PDF-App für iPhone und Android",
+  "h1": "PDF-Tools für iPhone und Android, die deine Dateien nie hochladen",
+  "lede": "Probier vier davon hier mit unseren Beispielseiten aus. Dann hol dir die App und nutze sie mit deinen eigenen PDFs, auch im Flugmodus.",
+  "proof": "Kostenlos laden. Keine Werbung, kein Konto.",
+  "also": "Außerdem in der App:",
+  "also_items": [
    [
-    "Wo Dateien verarbeitet werden",
-    "Auf deinem Handy oder Tablet"
+    "scan-to-pdf",
+    "mit der Kamera scannen"
    ],
    [
-    "Uploads",
-    "Keine"
+    "fill-pdf",
+    "Formulare ausfüllen"
    ],
    [
-    "Internet",
-    "Nicht nötig (der KI-Chat lädt sein Modell einmalig herunter)"
+    "lock-pdf",
+    "mit Passwort sperren"
    ],
    [
-    "Konto",
-    "Keins"
+    "image-to-pdf",
+    "Fotos zu PDF"
    ],
    [
-    "Werbung",
-    "Keine"
+    "pdf-to-image",
+    "PDF zu Bildern"
    ]
   ],
+  "air": {
+   "on_h": "Schalte dein Internet aus",
+   "on_p": "Aktiviere ruhig den Flugmodus. Diese Seite merkt es, und die Beispiele oben funktionieren weiter. Auch die PDF-Tools von ProperPDF laufen offline, weil deine Dateien nirgendwohin gesendet werden.",
+   "off_h": "Siehst du? Läuft weiter",
+   "off_p": "Du bist offline, und die Beispiele oben funktionieren trotzdem. Die PDF-Tools von ProperPDF machen das Gleiche mit deinen Dateien.",
+   "label": "Dein Gerät ist",
+   "on": "online",
+   "off": "offline",
+   "link": "Wofür die App das Internet nutzt (auf Englisch)"
+  },
+  "description": "ProperPDF führt PDFs zusammen, teilt, komprimiert, unterschreibt und scannt sie auf iPhone oder Android. Offline, ohne Upload und ohne Konto.",
   "pricing_title": "Kostenlos starten. Einmal zahlen, wenn du mehr brauchst.",
   "free_h": "Kostenlos",
   "free_text": "Scannen, zusammenführen, teilen, Seiten organisieren, Bilder zu PDF, PDF zu Bildern und die Dokumentenbibliothek. Beim Zusammenführen und Teilen kommt ein ProperPDF-Wasserzeichen dazu; unter Android gilt das für die meisten kostenlosen Tools.",
@@ -141,10 +120,121 @@
     "Auf welchen Geräten läuft die App?",
     "Auf iPhone und iPad mit iOS 17 oder neuer sowie auf Android-Handys und -Tablets mit Android 8.0 oder neuer."
    ]
+  ]
+ },
+ "demo": {
+  "label": "Tools ausprobieren",
+  "jobs": {
+   "merge": [
+    "Verbinden",
+    "Zieh die Seiten in die gewünschte Reihenfolge."
+   ],
+   "split": [
+    "Teilen",
+    "Schick einen Monat, nicht den ganzen Auszug."
+   ],
+   "compress": [
+    "Verkleinern",
+    "Schrumpfe einen Scan und achte auf das Kleingedruckte."
+   ],
+   "sign": [
+    "Signieren",
+    "Unterschreib den Mietvertrag mit Finger oder Maus."
+   ]
+  },
+  "msg": {
+   "merge": "Zieh eine Seite an einen anderen Platz.",
+   "split": "Tippe auf die Monate, die du schicken willst.",
+   "compress": "Beweg den Regler und lies das Kleingedruckte.",
+   "sign": "Zeichne deine Unterschrift auf die Linie."
+  },
+  "go": {
+   "merge": "3 Dateien verbinden",
+   "split0": "Seiten speichern",
+   "split1": "1 Seite speichern",
+   "split": "{n} Seiten speichern",
+   "compress": "Kleinere Kopie speichern",
+   "sign": "Signierte Kopie speichern"
+  },
+  "done": {
+   "merge": "Ein PDF, 3 Seiten, in deiner Reihenfolge.",
+   "split1": "Neues PDF mit 1 Seite. Der Auszug bleibt unverändert.",
+   "split": "Neues PDF mit {n} Seiten. Der Auszug bleibt unverändert.",
+   "compress": "Gespeichert. Aus 1,3 MB wurden {size}.",
+   "sign": "Unterschrieben, ohne eine Seite zu drucken."
+  },
+  "after": {
+   "merge": "In der App heißt das „PDF zusammenführen“ und klappt mit beliebig vielen eigenen PDFs.",
+   "split": "In der App heißt das „PDF teilen“. Dein Original bleibt erhalten.",
+   "compress": "Das sind echte Ergebnisse der Komprimierung aus der Android-App. Die App zeigt vor dem Speichern eine Schätzung.",
+   "sign": "In der App zeichnest du deine Unterschrift einmal und setzt sie auf jede Seite."
+  },
+  "free_note": "Kostenlos, mit einem Wasserzeichen, das Pro entfernt.",
+  "pro_note": "Gehört zu Pro.",
+  "see": "In der App ansehen",
+  "back": "Zurück zum Beispiel",
+  "again": "Neu starten",
+  "clear": "Löschen",
+  "sample": "Beispielunterschrift",
+  "docs": [
+   [
+    "Bordkarte",
+    "KTM – PKR",
+    [
+     "Sitz 14A",
+     "Gate 3",
+     "Boarding 09:40"
+    ]
+   ],
+   [
+    "Hotelbuchung",
+    "3 Nächte",
+    [
+     "Lakeside, Pokhara",
+     "Check-in 14:00",
+     "Doppelzimmer"
+    ]
+   ],
+   [
+    "Versicherung",
+    "Police",
+    [
+     "Ab Freitag",
+     "Zwei Reisende",
+     "Arzt und Gepäck"
+    ]
+   ]
   ],
-  "download_title_a": "Behalte deine PDFs",
-  "download_title_em": "auf deinem Gerät.",
-  "download_text": "ProperPDF für iPhone, iPad und Android."
+  "move": "Mit den Pfeiltasten nach links und rechts verschieben.",
+  "months": [
+   "Januar",
+   "Februar",
+   "März",
+   "April",
+   "Mai",
+   "Juni"
+  ],
+  "statement": "Auszug",
+  "page": "Seite {n}",
+  "resolution": "Bildauflösung",
+  "original": "Original",
+  "verdicts": [
+   "Scharf",
+   "Scharf",
+   "Klar",
+   "Grob, aber lesbar",
+   "Unlesbar"
+  ],
+  "size0": "1,3 MB",
+  "lease": [
+   "Mietvertrag",
+   "Der Mieter mietet die Wohnung in der Seestraße 12 für zwölf Monate ab dem ersten März.",
+   "Die Miete ist am ersten Tag jedes Monats fällig. Beide Seiten können mit einer Frist von sechzig Tagen kündigen.",
+   "Unterschrift Mieter"
+  ],
+  "canvas": "Unterschriftsfeld. Hier zeichnen oder die Beispielunterschrift verwenden.",
+  "shot": "Bildschirm „{name}“ in ProperPDF",
+  "scan_alt": "Gescanntes Formular in der gewählten Qualität"
  },
  "pricing": {
   "slug": "preise",
