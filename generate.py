@@ -26,7 +26,7 @@ UPDATED_LABEL = "22 October 2026"
 # Only list a page here when its content really changed.
 REVISED = "2026-12-22"
 REVISED_LABEL = "22 December 2026"
-REVISED_PAGES = {"", "privacy-policy", "guides", "merge-pdf", "sign-pdf", "split-pdf", "compress-pdf", "private-pdf-compressor", "compress-pdf-to-size", "is-ilovepdf-safe"}
+REVISED_PAGES = {"", "press", "changelog", "privacy-policy", "guides", "merge-pdf", "sign-pdf", "split-pdf", "compress-pdf", "private-pdf-compressor", "compress-pdf-to-size", "is-ilovepdf-safe", "ilovepdf-smallpdf-alternatives"}
 NEW_PAGES = {"compress-pdf-to-size", "is-ilovepdf-safe"}  # first published on REVISED
 
 # IndexNow keys are public by design: search engines fetch /<key>.txt to confirm
@@ -92,9 +92,9 @@ EN_TEXT = json.loads((Path(__file__).parent / "i18n" / "en.json").read_text(enco
 EN_DEMO = EN_TEXT["demo"]
 # Guides that open with the matching sample from the homepage.
 DEMO_TOOLS = {"merge-pdf": "merge", "split-pdf": "split", "compress-pdf": "compress", "sign-pdf": "sign"}
-# Real app screens behind "See it in the app". The iPhone compress mockup predates 1.5.1, so both use Android's.
+# Real app screens behind "See it in the app".
 DEMO_SHOTS = {
-    "ios": {"merge": "ios/merge", "split": "ios/split", "compress": "android/3compress", "sign": "ios/sign"},
+    "ios": {"merge": "ios/merge", "split": "ios/split", "compress": "ios/compress", "sign": "ios/sign"},
     "android": {"merge": "android/1merge", "split": "android/2split", "compress": "android/3compress", "sign": "android/4sign"},
 }
 
@@ -996,6 +996,9 @@ NETWORK_USES = [
 
 CHANGELOG = [
     # (version, month label, platform, [changes]). Newest first; user-facing changes only.
+    ("1.5.1", "December 2026", "iPhone and iPad", ["PDF to Image exports cropped and rotated pages the way you see them, without extra margins or sideways pages.", "Thumbnails show rotated pages the right way up."]),
+    ("1.5.0", "October 2026", "iPhone and iPad", ["Add several signatures to a page, sign any page, and zoom in to place them.", "Select several PDFs in your library to share, merge, compress or delete them at once.", "Scans can be made searchable, and AI chat reads scanned PDFs (Pro).", "Compress keeps text, links and forms with the new Standard mode.", "Open PDFs shared from Mail, Files or Safari, and find your library in the Files app.", "Tools ask for the password when you open a protected PDF."]),
+    ("1.5.0", "October 2026", "Android", ["Add several signatures to a page and sign any page, with smoother drawing.", "Summarize covers the whole document.", "Compress keeps forms, bookmarks and metadata, and never makes a file bigger.", "Image to PDF keeps photos upright on A4-sized pages.", "Unlock keeps forms and bookmarks.", "Names, form text and watermarks show correctly in every language."]),
     ("1.4.2", "September 2026", "iPhone, iPad and Android", ["Open the ProperPDF website from Settings.", "Updated the support email and the Privacy Policy and Terms links."]),
     ("1.4.1", "September 2026", "Android", ["A new design that matches the iPhone app.", "A shorter first-run setup.", "The scanner no longer fails to open on phones without certified Google Play services."]),
     ("1.4.1", "September 2026", "iPhone and iPad", ["Performance and stability improvements."]),
@@ -1012,7 +1015,7 @@ CHANGELOG = [
 
 
 def info_page(slug: str, kicker: str, title: str, description: str, lead: str, body: str, faq: list | None = None) -> None:
-    item = {"title": title, "lead": lead}
+    item = {"slug": slug, "title": title, "lead": lead}
     faq_block = faq_html(faq) if faq else ""
     content = f'''{hero(kicker, item)}<div class="container content-layout"><article class="article-body">{body}{faq_block}{cta()}</article><aside class="related-links"><h2>Keep reading</h2><a href="/how-offline-works">How offline works</a><a href="/changelog">Changelog</a><a href="/about">About ProperPDF</a><a href="/pricing">Free vs Pro</a></aside></div>'''
     write(slug, title, description, content, article_schema(title, description, f"/{slug}", "Guides", faq))
@@ -1068,7 +1071,7 @@ press_long = ("Most phone PDF tools upload your document to a server before they
               "written in Swift for iPhone and iPad and in Kotlin for Android.")
 press_facts = [
     ("Name", "ProperPDF"), ("Made by", "An independent developer"), ("Platforms", REQUIREMENTS),
-    ("First released", "Android: December 2025. iPhone and iPad: April 2026"), ("Current version", "1.4.2 on both platforms"),
+    ("First released", "Android: December 2025. iPhone and iPad: April 2026"), ("Current version", "iPhone and iPad: 1.5.1. Android: 1.5.0"),
     ("Price", "Free download. Pro: " + ", ".join(f"{plan.lower()} {price}" for plan, price in PRICES) + " (US prices)"),
     ("App languages", APP_LANGUAGES), ("Website", "tryproperpdf.app"), ("Press contact", "hello@tryproperpdf.app"),
 ]
